@@ -124,10 +124,90 @@
 		}
 	}
 
+	// HUSKY's AJAX (pagination, filters, sort) has no error path: its success
+	// callback JSON.parses whatever comes back and only then hides "Loading ...".
+	// LiteSpeed serves cached HTML whose woof_front_nonce expires after ~12-24 h,
+	// so admin-ajax answers "nonce error" (plain text), the parse throws, and the
+	// popup stays up with every later click locked. Same for a 5xx or a hung
+	// request. Catch those and load the same URL as a normal page instead.
+	var huskyGuarded = false;
+
+	function huskyFallbackUrl(link) {
+		var here = window.location.href;
+		var url;
+		try {
+			url = new URL(link || here, here);
+		} catch (e) {
+			return here;
+		}
+		if (url.origin !== window.location.origin || /admin-ajax\.php$/.test(url.pathname)) {
+			return here;
+		}
+		return url.href;
+	}
+
+	function guardHuskyAjax() {
+		var $ = window.jQuery;
+		if (huskyGuarded || !$ || !$.ajaxPrefilter) {
+			return;
+		}
+		huskyGuarded = true;
+
+		$.ajaxPrefilter(function (options, original, jqXHR) {
+			if (typeof options.data !== 'string' || options.data.indexOf('woof_draw_products') === -1) {
+				return;
+			}
+			var params = new URLSearchParams(options.data);
+			if (params.get('action') !== 'woof_draw_products') {
+				return;
+			}
+
+			var done = false;
+			function fallback() {
+				if (done) {
+					return;
+				}
+				done = true;
+				window.location.assign(huskyFallbackUrl(params.get('link')));
+			}
+
+			if (!options.timeout) {
+				options.timeout = 20000;
+			}
+
+			// jQuery.post() passes HUSKY's callback as options.success; it is attached after prefilters run.
+			var success = options.success;
+			if (typeof success === 'function') {
+				options.success = function (content) {
+					if (typeof content === 'string') {
+						try {
+							JSON.parse(content);
+						} catch (e) {
+							fallback();
+							return;
+						}
+					}
+					return success.apply(this, arguments);
+				};
+			}
+
+			jqXHR.fail(function (xhr, status) {
+				if (status !== 'abort') {
+					fallback();
+				}
+			});
+		});
+	}
+
 	function boot() {
 		init();
 		bindDescToggle();
 		observe();
+		// jQuery may load after this file (both deferred); HUSKY only fires AJAX on user input, so 'load' is early enough.
+		guardHuskyAjax();
+		if (!huskyGuarded) {
+			window.addEventListener('load', guardHuskyAjax);
+		}
 	}
 
 	if (document.readyState === 'loading') {
