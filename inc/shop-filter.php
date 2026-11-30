@@ -28,6 +28,13 @@ function safestore_minimal_woof_display_settings( $settings ) {
 		$settings['by_price']['show_text_input'] = 1;
 	}
 
+	// HUSKY's AJAX results fell back to Settings → Reading (10) while shop pages
+	// show 12, so after a filter/sort products 11-12 never appeared and page 2
+	// started at 13. Use the shop's own per-page count everywhere.
+	if ( function_exists( 'safestore_minimal_shop_per_page' ) ) {
+		$settings['per_page'] = safestore_minimal_shop_per_page();
+	}
+
 	// Performance (2026-11-14 audit): the sidebar renders checkboxes, radios,
 	// the price slider, in-stock / on-sale switches and the (hidden) text
 	// search — nothing else. HUSKY still shipped ~17 render-blocking files for
