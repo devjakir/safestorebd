@@ -96,10 +96,66 @@
 		});
 	}
 
+	// Pagination as plain page loads, not HUSKY AJAX. Real /page/N/ URLs are
+	// cache-friendly, never depend on the (cached, expiring) HUSKY nonce, and use
+	// the shop's own per-page count (HUSKY's AJAX pages used a different one, so
+	// products were skipped or repeated between pages). Filters/sort stay AJAX;
+	// HUSKY pushState()s their URL, so the current location carries the state.
+	var PAGER = '.woocommerce-pagination a.page-numbers';
+
+	function pageNumber(href) {
+		var m = /\/page\/(\d+)\/?(?:[?#]|$)/.exec(href) || /[?&](?:paged|product-page)=(\d+)/.exec(href);
+		return m ? parseInt(m[1], 10) : 1;
+	}
+
+	function pageUrl(n) {
+		var url = new URL(window.location.href);
+		var path = url.pathname.replace(/\/page\/\d+\/?$/, '/');
+		if (path.slice(-1) !== '/') {
+			path += '/';
+		}
+		url.pathname = n > 1 ? path + 'page/' + n + '/' : path;
+		url.searchParams.delete('paged');
+		url.searchParams.delete('product-page');
+		url.hash = '';
+		return url.href;
+	}
+
+	function huskyAjaxShop() {
+		return !!document.getElementById('woof_results_by_ajax');
+	}
+
+	function fixPagerLinks() {
+		if (!huskyAjaxShop()) {
+			return;
+		}
+		var links = document.querySelectorAll(PAGER);
+		for (var i = 0; i < links.length; i++) {
+			var target = pageUrl(pageNumber(links[i].getAttribute('href') || ''));
+			if (links[i].href !== target) {
+				links[i].setAttribute('href', target);
+			}
+		}
+	}
+
+	// Capture phase on document: runs before HUSKY's delegated jQuery handler on
+	// body and stops it; the browser then follows the (rewritten) href itself.
+	function bindPager() {
+		document.addEventListener('click', function (e) {
+			var a = e.target && e.target.closest ? e.target.closest(PAGER) : null;
+			if (!a || !huskyAjaxShop()) {
+				return;
+			}
+			e.stopPropagation();
+			a.setAttribute('href', pageUrl(pageNumber(a.getAttribute('href') || '')));
+		}, true);
+	}
+
 	function init() {
 		dedupeBars();
 		bindToggle();
 		bindSections();
+		fixPagerLinks();
 	}
 
 	// HUSKY fires no event after AJAX redraws, so watch the filter and results for replaced nodes.
@@ -202,6 +258,7 @@
 	function boot() {
 		init();
 		bindDescToggle();
+		bindPager();
 		observe();
 		// jQuery may load after this file (both deferred); HUSKY only fires AJAX on user input, so 'load' is early enough.
 		guardHuskyAjax();
