@@ -325,7 +325,13 @@ function safestore_minimal_loop_add_to_cart_link($link, $product, $args) {
 add_filter('woocommerce_loop_add_to_cart_link', 'safestore_minimal_loop_add_to_cart_link', 10, 3);
 
 add_filter('loop_shop_columns', function () { return 5; }, 99);
-add_filter('loop_shop_per_page', function () { return 15; }, 99);
+// Products per shop page: 3 full rows of the 4-column grid. HUSKY's AJAX results
+// use the same number (inc/shop-filter.php), otherwise filtered/sorted pages and
+// normal pages disagree and products get skipped or repeated between pages.
+function safestore_minimal_shop_per_page() {
+    return max(1, (int) apply_filters('safestore_minimal_shop_per_page', 12));
+}
+add_filter('loop_shop_per_page', 'safestore_minimal_shop_per_page', 99);
 
 function safestore_minimal_is_product_page() {
     return function_exists('is_product') && is_product();
