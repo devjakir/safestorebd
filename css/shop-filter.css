@@ -753,6 +753,65 @@
   color: #0f7a3d;
 }
 
+/* Category buying guide (text after <!--more--> in the term description, inc/seo-archive.php). */
+.sft-shop-guide {
+  color: #475569;
+  font-size: 15px;
+}
+
+.sft-shop-guide h2 {
+  margin: 28px 0 10px;
+  color: #0f172a;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.sft-shop-guide h2:first-child {
+  margin-top: 0;
+}
+
+.sft-shop-guide h3 {
+  margin: 20px 0 6px;
+  color: #1e293b;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.sft-shop-guide ul,
+.sft-shop-guide ol {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.sft-shop-guide li {
+  margin: 0 0 6px;
+}
+
+.sft-shop-guide table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sft-shop-guide th,
+.sft-shop-guide td {
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sft-shop-guide th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+}
+
 /* ---------- Loading state while HUSKY refreshes via AJAX ---------- */
 
 .sft-shop-filter .woof_container_overlay_item {
