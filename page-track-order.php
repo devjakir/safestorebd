@@ -55,7 +55,10 @@ while ( have_posts() ) :
 					<div class="sft-track-form">
 						<?php
 						if ( shortcode_exists( 'woocommerce_order_tracking' ) ) {
+							// "Order number" (SSB-10001) instead of WooCommerce's "Order ID" — inc/order-number.php.
+							add_filter( 'gettext_woocommerce', 'safestore_order_number_tracking_gettext', 10, 2 );
 							echo do_shortcode( '[woocommerce_order_tracking]' );
+							remove_filter( 'gettext_woocommerce', 'safestore_order_number_tracking_gettext', 10 );
 						} else {
 							echo '<p>' . esc_html__( 'Order tracking is temporarily unavailable. Please contact us on WhatsApp with your order number.', 'safestore-minimal' ) . '</p>';
 						}
