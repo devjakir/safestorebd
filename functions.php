@@ -62,7 +62,7 @@ require get_template_directory() . '/inc/checkout-thana.php';
 // Order received (thank-you) page helpers + BD price format (৳5,130).
 require get_template_directory() . '/inc/order-received.php';
 
-// Order numbers SSB-10001, SSB-10002, … (gap-free counter; tracking + admin search accept them).
+// Order numbers SF-1226-001354 (month/year + serial that never resets); tracking, admin search + live search.
 require get_template_directory() . '/inc/order-number.php';
 
 // bKash / Nagad Send Money: numbers + TrxID at checkout and on the thank-you page.

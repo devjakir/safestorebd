@@ -1,107 +1,95 @@
 <?php
 /**
- * Order numbers: SSB-10001, SSB-10002, …
- *
- * WooCommerce shows the database ID as the order number (#1353). That ID is
- * shared with posts and checkout drafts, so it skips numbers and tells anyone
- * how many orders the shop has taken. Instead every real order gets its own
- * number from a counter:
- *
- *   - Given once, when the order stops being a draft (WooCommerce's
- *     `woocommerce_new_order`), for checkout, landing pages, admin and REST.
- *     Abandoned checkout drafts never take a number, so there are no gaps.
- *   - The counter is incremented in one SQL statement, so two orders placed
- *     at the same moment can never get the same number.
- *   - Stored on the order (meta `_sft_order_number`). Once given, a number
- *     never changes, even if the prefix below changes later.
- *   - Orders placed before this file existed keep their old number (#1353):
- *     customers already have it in emails and WhatsApp.
- *
- * The number is used everywhere WooCommerce shows `get_order_number()`:
- * emails, thank-you page, My account, admin order list, WhatsApp messages.
- * The Track order form and the admin order search accept it too, written
- * any way a customer types it: "SSB-10001", "ssb 10001", "#10001",
- * "১০০০১" (Bangla digits).
+ * Order numbers: SF-1226-001354 (prefix, month + year in Bangladesh time,
+ * serial that never resets). The serial continues from the highest old order
+ * number; old orders keep their number. Orders can be found by the full
+ * number or the last digits (Track order, admin search, admin live search).
  *
  * @package SafeStoreBD
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Letters before the number. Changing it only affects new orders. */
-const SAFESTORE_ORDER_NUMBER_PREFIX = 'SSB';
+const SAFESTORE_ORDER_NUMBER_PREFIX   = 'SF';
+const SAFESTORE_ORDER_NUMBER_DIGITS   = 6;
+const SAFESTORE_ORDER_NUMBER_TZ       = 'Asia/Dhaka';
+const SAFESTORE_ORDER_NUMBER_META     = '_sft_order_number';
+const SAFESTORE_ORDER_NUMBER_SEQ_META = '_sft_order_seq';
+const SAFESTORE_ORDER_NUMBER_COUNTER  = 'safestore_order_number_counter';
 
-/** First number given out. Five digits: easy to read out on a phone call. */
-const SAFESTORE_ORDER_NUMBER_START = 10001;
-
-/** Order meta key that holds the formatted number. */
-const SAFESTORE_ORDER_NUMBER_META = '_sft_order_number';
-
-/** Option that holds the last number given out (not autoloaded). */
-const SAFESTORE_ORDER_NUMBER_COUNTER = 'safestore_order_number_counter';
-
-/**
- * Formatted order number for a counter value.
- *
- * @param int $seq Counter value.
- * @return string e.g. "SSB-10001".
- */
-function safestore_order_number_format( $seq ) {
-	return SAFESTORE_ORDER_NUMBER_PREFIX . '-' . (int) $seq;
+function safestore_order_number_format( $seq, $date = null ) {
+	$time   = $date instanceof DateTimeInterface ? $date->getTimestamp() : time();
+	$period = ( new DateTimeImmutable( '@' . $time ) )->setTimezone( new DateTimeZone( SAFESTORE_ORDER_NUMBER_TZ ) )->format( 'my' );
+	return sprintf( '%s-%s-%0' . SAFESTORE_ORDER_NUMBER_DIGITS . 'd', SAFESTORE_ORDER_NUMBER_PREFIX, $period, (int) $seq );
 }
 
-/* -------------------------------------------------------------------------
- * Counter
- * ---------------------------------------------------------------------- */
+function safestore_order_number_statuses( $include_trash = true ) {
+	$statuses = array_values( array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ) );
+	if ( $include_trash ) {
+		$statuses[] = 'trash';
+	}
+	return $statuses;
+}
 
 /**
- * Highest counter value already used by an order, or the value just before
- * SAFESTORE_ORDER_NUMBER_START. Used to (re)create the counter so it can
- * never hand out a number that is taken — even if the option was deleted.
- *
- * @return int
+ * Highest number in use: the highest serial or the highest old order ID.
+ * The counter starts (or restarts) from here.
  */
-function safestore_order_number_used_max() {
-	$max    = SAFESTORE_ORDER_NUMBER_START - 1;
-	$orders = wc_get_orders(
-		array(
-			'type'       => 'shop_order',
-			'status'     => array_merge( array_keys( wc_get_order_statuses() ), array( 'trash' ) ),
+function safestore_order_number_used_max( $exclude_id = 0 ) {
+	$max  = 0;
+	$base = array(
+		'type'    => 'shop_order',
+		'status'  => safestore_order_number_statuses(),
+		'orderby' => 'ID',
+		'order'   => 'DESC',
+	);
+
+	$numbered = wc_get_orders(
+		$base + array(
 			'limit'      => 50,
-			'orderby'    => 'ID',
-			'order'      => 'DESC',
 			'return'     => 'objects',
 			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				array(
-					'key'     => SAFESTORE_ORDER_NUMBER_META,
+					'key'     => SAFESTORE_ORDER_NUMBER_SEQ_META,
 					'compare' => 'EXISTS',
 				),
 			),
 		)
 	);
-	foreach ( $orders as $order ) {
-		if ( preg_match( '/(\d+)$/', (string) $order->get_meta( SAFESTORE_ORDER_NUMBER_META ), $m ) ) {
-			$max = max( $max, (int) $m[1] );
+	foreach ( $numbered as $order ) {
+		$max = max( $max, (int) $order->get_meta( SAFESTORE_ORDER_NUMBER_SEQ_META ) );
+	}
+
+	$old = wc_get_orders(
+		$base + array(
+			'limit'      => 5,
+			'return'     => 'ids',
+			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				array(
+					'key'     => SAFESTORE_ORDER_NUMBER_SEQ_META,
+					'compare' => 'NOT EXISTS',
+				),
+			),
+		)
+	);
+	foreach ( $old as $id ) {
+		if ( (int) $id !== (int) $exclude_id ) {
+			$max = max( $max, (int) $id );
+			break;
 		}
 	}
+
 	return $max;
 }
 
-/**
- * Take the next counter value. One UPDATE, so it is safe when several
- * checkouts run at once: each one gets its own value.
- *
- * @return int The value, or 0 if the counter could not be updated.
- */
-function safestore_order_number_take() {
+/** Next serial. A single UPDATE, so parallel checkouts never share one. */
+function safestore_order_number_take( $exclude_id = 0 ) {
 	global $wpdb;
 
-	// First run (or the option was removed): start after the highest number in use.
 	if ( false === get_option( SAFESTORE_ORDER_NUMBER_COUNTER ) ) {
-		add_option( SAFESTORE_ORDER_NUMBER_COUNTER, (string) safestore_order_number_used_max(), '', false );
+		add_option( SAFESTORE_ORDER_NUMBER_COUNTER, (string) safestore_order_number_used_max( $exclude_id ), '', false );
 	}
 
-	// LAST_INSERT_ID(expr) hands the new value back to this connection only.
 	$updated = $wpdb->query(
 		$wpdb->prepare(
 			"UPDATE {$wpdb->options} SET option_value = LAST_INSERT_ID( CAST( option_value AS UNSIGNED ) + 1 ) WHERE option_name = %s",
@@ -116,44 +104,30 @@ function safestore_order_number_take() {
 	return (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' );
 }
 
-/* -------------------------------------------------------------------------
- * Give each new order its number
- * ---------------------------------------------------------------------- */
-
-/**
- * Give an order its number, if it has none yet.
- *
- * @param WC_Order $order Order.
- */
 function safestore_order_number_assign( $order ) {
-	if ( ! $order instanceof WC_Order || '' !== (string) $order->get_meta( SAFESTORE_ORDER_NUMBER_META ) ) {
+	if ( ! $order instanceof WC_Order || '' !== (string) $order->get_meta( SAFESTORE_ORDER_NUMBER_SEQ_META ) ) {
 		return;
 	}
 
 	for ( $try = 0; $try < 3; $try++ ) {
-		$seq = safestore_order_number_take();
+		$seq = safestore_order_number_take( $order->get_id() );
 		if ( ! $seq ) {
 			break;
 		}
-		$number = safestore_order_number_format( $seq );
-		$taken  = safestore_order_number_find_by_meta( $number, true );
-		if ( ! $taken ) {
-			$order->update_meta_data( SAFESTORE_ORDER_NUMBER_META, $number );
+		if ( ! safestore_order_number_find_by_seq( $seq, true ) ) {
+			$order->update_meta_data( SAFESTORE_ORDER_NUMBER_SEQ_META, (string) $seq );
+			$order->update_meta_data( SAFESTORE_ORDER_NUMBER_META, safestore_order_number_format( $seq, $order->get_date_created() ) );
 			$order->save_meta_data();
 			return;
 		}
-		// The counter was behind (restored database?): move it past every number in use.
-		update_option( SAFESTORE_ORDER_NUMBER_COUNTER, (string) safestore_order_number_used_max(), false );
+		// Counter behind the orders (restored database): move it past them.
+		update_option( SAFESTORE_ORDER_NUMBER_COUNTER, (string) safestore_order_number_used_max( $order->get_id() ), false );
 	}
 
-	// Never block a checkout over this: the order keeps its ID as its number.
-	if ( function_exists( 'wc_get_logger' ) ) {
-		wc_get_logger()->error( 'Could not give order ' . $order->get_id() . ' a SSB order number.', array( 'source' => 'safestore-order-number' ) );
-	}
+	wc_get_logger()->error( 'Could not give order ' . $order->get_id() . ' an order number.', array( 'source' => 'safestore-order-number' ) );
 }
 
-// Fires once per order, when it is created or leaves draft status (both order storages).
-// Early, so other listeners (emails, webhooks, HPOS sync) already see the number.
+// Runs once per order, when it is created or leaves draft status; priority 1 so emails and webhooks see the number.
 add_action(
 	'woocommerce_new_order',
 	static function ( $order_id, $order = null ) {
@@ -176,32 +150,17 @@ add_filter(
 	2
 );
 
-/* -------------------------------------------------------------------------
- * Find an order from what a customer typed
- * ---------------------------------------------------------------------- */
-
-/**
- * Order ID for an exact formatted number.
- *
- * @param string $number        e.g. "SSB-10001".
- * @param bool   $include_trash Also look at trashed orders.
- * @return int Order ID, or 0.
- */
-function safestore_order_number_find_by_meta( $number, $include_trash = false ) {
-	$statuses = array_keys( wc_get_order_statuses() );
-	if ( $include_trash ) {
-		$statuses[] = 'trash';
-	}
+function safestore_order_number_find_by_seq( $seq, $include_trash = false ) {
 	$ids = wc_get_orders(
 		array(
 			'type'       => 'shop_order',
-			'status'     => $statuses,
+			'status'     => safestore_order_number_statuses( $include_trash ),
 			'limit'      => 1,
 			'return'     => 'ids',
 			'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				array(
-					'key'   => SAFESTORE_ORDER_NUMBER_META,
-					'value' => $number,
+					'key'   => SAFESTORE_ORDER_NUMBER_SEQ_META,
+					'value' => (string) (int) $seq,
 				),
 			),
 		)
@@ -209,77 +168,188 @@ function safestore_order_number_find_by_meta( $number, $include_trash = false ) 
 	return $ids ? (int) $ids[0] : 0;
 }
 
-/**
- * Order ID from an order number as a customer or staff member typed it.
- *
- * "SSB-10001", "ssb 10001", "#SSB10001", "10001" and "১০০০১" all find
- * SSB-10001. A plain number of an order from before this file ("1353")
- * still finds that order; it does not find newer orders by their ID.
- *
- * @param string $input Typed order number.
- * @return int Order ID, or 0 when there is no such order.
- */
-function safestore_order_number_find( $input ) {
+/** Bangla digits to 0-9, upper case, no spaces or "#". */
+function safestore_order_number_clean( $input ) {
 	$text = str_replace(
 		array( '০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯' ),
 		array( '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ),
 		(string) $input
 	);
-	$text = strtoupper( (string) preg_replace( '/[\s#]+/u', '', $text ) );
-	if ( ! preg_match( '/^([A-Z]*)-?(\d{1,10})$/', $text, $m ) ) {
+	return strtoupper( (string) preg_replace( '/[\s#]+/u', '', $text ) );
+}
+
+/**
+ * Order ID from a typed number: "SF-1226-001354", "sf1226001354", "001354",
+ * "1354", or an old order's number ("1353"). 0 when not found.
+ */
+function safestore_order_number_find( $input ) {
+	$text = safestore_order_number_clean( $input );
+	if ( ! preg_match( '/^(?:[A-Z]+-?)?([\d-]+)$/', $text, $m ) ) {
 		return 0;
 	}
-	$digits = (int) $m[2];
-	$prefix = '' !== $m[1] ? $m[1] : SAFESTORE_ORDER_NUMBER_PREFIX;
-
-	$id = safestore_order_number_find_by_meta( $prefix . '-' . $digits );
-	if ( $id ) {
-		return $id;
+	$groups = array_values( array_filter( explode( '-', $m[1] ), 'strlen' ) );
+	if ( ! $groups ) {
+		return 0;
+	}
+	$last       = end( $groups );
+	$candidates = array( $last );
+	if ( 1 === count( $groups ) && strlen( $last ) >= 4 + SAFESTORE_ORDER_NUMBER_DIGITS ) {
+		$candidates[] = substr( $last, 4 );
 	}
 
-	// Older orders: their number is their ID.
-	$order = $digits ? wc_get_order( $digits ) : false;
-	if ( $order instanceof WC_Order && '' === (string) $order->get_meta( SAFESTORE_ORDER_NUMBER_META ) ) {
+	foreach ( $candidates as $digits ) {
+		$seq = strlen( $digits ) <= 10 ? (int) $digits : 0;
+		$id  = $seq ? safestore_order_number_find_by_seq( $seq ) : 0;
+		if ( $id ) {
+			return $id;
+		}
+	}
+
+	$id    = ( 1 === count( $groups ) && strlen( $last ) <= 10 ) ? (int) $last : 0;
+	$order = $id ? wc_get_order( $id ) : false;
+	if ( $order instanceof WC_Order && '' === (string) $order->get_meta( SAFESTORE_ORDER_NUMBER_SEQ_META ) ) {
 		return $order->get_id();
 	}
 	return 0;
 }
 
-// Track order page ([woocommerce_order_tracking]): look the order up by its number.
+/** Live search: the exact match first, then numbers containing the text, newest first. */
+function safestore_order_number_search( $input, $limit = 8 ) {
+	$text = safestore_order_number_clean( $input );
+	if ( strlen( $text ) < 2 ) {
+		return array();
+	}
+
+	$ids   = array();
+	$exact = safestore_order_number_find( $text );
+	if ( $exact ) {
+		$ids[] = $exact;
+	}
+
+	// "SF1226001" → "SF-1226-001".
+	if ( preg_match( '/^([A-Z]+)-?(\d{1,4})-?(\d*)$/', $text, $m ) ) {
+		$text = $m[1] . '-' . $m[2] . ( strlen( $m[2] ) === 4 && '' !== $m[3] ? '-' . $m[3] : $m[3] );
+	}
+	if ( preg_match( '/^[A-Z0-9-]+$/', $text ) ) {
+		$ids = array_merge(
+			$ids,
+			wc_get_orders(
+				array(
+					'type'       => 'shop_order',
+					'status'     => safestore_order_number_statuses( false ),
+					'limit'      => $limit,
+					'orderby'    => 'ID',
+					'order'      => 'DESC',
+					'return'     => 'ids',
+					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+						array(
+							'key'     => SAFESTORE_ORDER_NUMBER_META,
+							'value'   => $text,
+							'compare' => 'LIKE',
+						),
+					),
+				)
+			)
+		);
+	}
+
+	return array_slice( array_values( array_unique( array_map( 'intval', $ids ) ) ), 0, $limit );
+}
+
+// Before WooCommerce's wc_sanitize_order_id (priority 10), which turns "SF-1226-001354" into -1226.
 add_filter(
 	'woocommerce_shortcode_order_tracking_order_id',
 	static function ( $order_id ) {
 		return safestore_order_number_find( $order_id );
-	}
+	},
+	5
 );
 
-/**
- * Track order form wording: it asks for the order number, not "Order ID".
- * Added around the shortcode in page-track-order.php.
- *
- * @param string $translation Translated text.
- * @param string $text        Original text.
- * @return string
- */
+/** Track order form labels; added around the shortcode in page-track-order.php. */
 function safestore_order_number_tracking_gettext( $translation, $text ) {
 	if ( 'Order ID' === $text ) {
 		return __( 'Order number', 'safestore-minimal' );
 	}
 	if ( 'Found in your order confirmation email.' === $text ) {
-		/* translators: %s: example order number */
-		return sprintf( __( 'For example %s', 'safestore-minimal' ), safestore_order_number_format( SAFESTORE_ORDER_NUMBER_START ) );
+		/* translators: 1: full order number, 2: its last digits */
+		return sprintf( __( 'e.g. %1$s or just %2$s', 'safestore-minimal' ), safestore_order_number_format( 1354 ), '1354' );
 	}
 	return $translation;
 }
 
-/* -------------------------------------------------------------------------
- * Admin: WooCommerce → Orders search finds orders by their number
- * ---------------------------------------------------------------------- */
-
-$safestore_order_number_search = static function ( $keys ) {
+$safestore_order_number_search_keys = static function ( $keys ) {
 	$keys[] = SAFESTORE_ORDER_NUMBER_META;
 	return $keys;
 };
-add_filter( 'woocommerce_shop_order_search_fields', $safestore_order_number_search );          // Orders stored as posts.
-add_filter( 'woocommerce_order_table_search_query_meta_keys', $safestore_order_number_search ); // High-performance order storage.
-unset( $safestore_order_number_search );
+add_filter( 'woocommerce_shop_order_search_fields', $safestore_order_number_search_keys );
+add_filter( 'woocommerce_order_table_search_query_meta_keys', $safestore_order_number_search_keys );
+unset( $safestore_order_number_search_keys );
+
+add_action(
+	'admin_enqueue_scripts',
+	static function () {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$lists  = array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' );
+		if ( ! $screen || ! in_array( $screen->id, $lists, true ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+		$file = '/js/admin-order-search.js';
+		wp_enqueue_script( 'safestore-order-search', get_template_directory_uri() . $file, array(), (string) filemtime( get_template_directory() . $file ), true );
+		wp_localize_script(
+			'safestore-order-search',
+			'sftOrderSearch',
+			array(
+				'url'   => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'safestore_order_number_search' ),
+				'none'  => __( 'No order with this number', 'safestore-minimal' ),
+				'label' => __( 'Matching orders', 'safestore-minimal' ),
+			)
+		);
+		wp_register_style( 'safestore-order-search', false, array(), '1' );
+		wp_enqueue_style( 'safestore-order-search' );
+		wp_add_inline_style(
+			'safestore-order-search',
+			'.sft-os{position:relative}'
+			. '.sft-os__list{position:absolute;top:100%;right:0;z-index:1000;width:440px;max-width:90vw;margin:4px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #c3c4c7;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.12);text-align:left}'
+			. '.sft-os__list[hidden]{display:none}'
+			. '.sft-os__item{margin:0}'
+			. '.sft-os__item a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 12px;color:#1d2327;text-decoration:none}'
+			. '.sft-os__item a:hover,.sft-os__item.is-active a{background:#f0f6fc}'
+			. '.sft-os__num{font-weight:600;font-variant-numeric:tabular-nums}'
+			. '.sft-os__num mark{background:#fcf0c3;color:inherit;padding:0}'
+			. '.sft-os__total{text-align:right;font-weight:600}'
+			. '.sft-os__meta,.sft-os__status{color:#646970;font-size:12px}'
+			. '.sft-os__status{text-align:right}'
+			. '.sft-os__empty{padding:8px 12px;color:#646970}'
+		);
+	}
+);
+
+add_action(
+	'wp_ajax_safestore_order_number_search',
+	static function () {
+		check_ajax_referer( 'safestore_order_number_search', 'nonce' );
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
+		$rows = array();
+		foreach ( safestore_order_number_search( $term ) as $id ) {
+			$order = wc_get_order( $id );
+			if ( ! $order instanceof WC_Order ) {
+				continue;
+			}
+			$date   = $order->get_date_created();
+			$rows[] = array(
+				'number' => $order->get_order_number(),
+				'name'   => trim( $order->get_formatted_billing_full_name() ),
+				'phone'  => $order->get_billing_phone(),
+				'date'   => $date ? $date->date_i18n( 'j M Y' ) : '',
+				'total'  => html_entity_decode( wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ),
+				'status' => wc_get_order_status_name( $order->get_status() ),
+				'url'    => $order->get_edit_order_url(),
+			);
+		}
+		wp_send_json_success( $rows );
+	}
+);
