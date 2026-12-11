@@ -47,10 +47,16 @@ require get_template_directory() . '/inc/category-links.php';
 require get_template_directory() . '/inc/custom-print.php';
 
 require get_template_directory() . '/inc/product-reviews.php';
+
+// One review-request email a few days after an order is Completed (Action Scheduler).
+require get_template_directory() . '/inc/review-request.php';
 // COD checkout message (no advance delivery charge; large-order note).
 require get_template_directory() . '/inc/cod-message.php';
 
 require get_template_directory() . '/inc/shop-filter.php';
+
+// Filtered/sorted archive noindex + canonical; category intro / buying guide split at <!--more-->.
+require get_template_directory() . '/inc/seo-archive.php';
 
 require get_template_directory() . '/inc/home-products-slider.php';
 

@@ -35,8 +35,11 @@ get_header(); ?>
                 </h1>
                 <?php
                 if ($sft_term) {
-                    // Term descriptions are short — keep them in the header.
-                    $description = term_description($sft_term->term_id);
+                    // Intro (text before <!--more-->) stays in the header; the rest
+                    // renders below the grid as a buying guide (inc/seo-archive.php).
+                    $description = function_exists('safestore_seo_term_description_parts')
+                        ? safestore_seo_term_description_parts($sft_term->term_id)[0]
+                        : term_description($sft_term->term_id);
                 } else {
                     // Shop page: short tagline only. The full SEO content now
                     // renders below the product grid (inc/shop-filter.php),
