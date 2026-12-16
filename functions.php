@@ -55,6 +55,9 @@ require get_template_directory() . '/inc/cod-message.php';
 
 require get_template_directory() . '/inc/shop-filter.php';
 
+// Back/forward cache: no "no-store" on public pages.
+require get_template_directory() . '/inc/page-cache-headers.php';
+
 // Filtered/sorted archive noindex + canonical; category intro / buying guide split at <!--more-->.
 require get_template_directory() . '/inc/seo-archive.php';
 
@@ -262,6 +265,13 @@ function safestore_minimal_setup() {
     ));
 }
 add_action('after_setup_theme', 'safestore_minimal_setup');
+
+// Product cards are ~190px wide on phones. Without a step between 300 and 600 the
+// browser had to take the 600px file; srcset picks this one up once it exists.
+function safestore_card_image_size() {
+    add_image_size( 'sft_card_400', 400, 400, true );
+}
+add_action( 'after_setup_theme', 'safestore_card_image_size', 11 );
 
 function safestore_square_catalog_image_size( $size ) {
     if ( ! is_array( $size ) ) {

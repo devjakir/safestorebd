@@ -131,6 +131,21 @@ function safestore_brand_rank_math_json_ld( $data ) {
 add_filter( 'rank_math/json_ld', 'safestore_brand_rank_math_json_ld', 999 );
 
 /**
+ * Rank Math lists every product on a brand archive as a Product without offers,
+ * which Search Console reports as invalid ("Either 'offers', 'review' or
+ * 'aggregateRating' should be specified"). Google only supports Product markup on
+ * single product pages, so drop that list here. Everything else on the page
+ * (Organization, WebSite, CollectionPage, breadcrumbs) stays.
+ */
+function safestore_brand_archive_drop_products_schema( $data ) {
+	if ( is_array( $data ) && is_tax( 'product_brand' ) ) {
+		unset( $data['ProductsPage'] );
+	}
+	return $data;
+}
+add_filter( 'rank_math/json_ld', 'safestore_brand_archive_drop_products_schema', 100 );
+
+/**
  * Recursive helper for safestore_brand_rank_math_json_ld().
  */
 function safestore_brand_swap_logo_urls( array $node, array $old, array $logo ) {
