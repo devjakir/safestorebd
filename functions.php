@@ -55,6 +55,9 @@ require get_template_directory() . '/inc/cod-message.php';
 
 require get_template_directory() . '/inc/shop-filter.php';
 
+// Back/forward cache: no "no-store" on public pages.
+require get_template_directory() . '/inc/page-cache-headers.php';
+
 // Filtered/sorted archive noindex + canonical; category intro / buying guide split at <!--more-->.
 require get_template_directory() . '/inc/seo-archive.php';
 
