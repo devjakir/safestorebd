@@ -76,6 +76,15 @@ try{
 if(nav&&nav.type==='back_forward'){old=sessionStorage.getItem(key);if(old!==null&&old!==cart()){sessionStorage.setItem(key,cart());location.reload();return}}
 else{sessionStorage.setItem(key,cart())}
 }catch(e){}
+// The page cache can hand the "empty cart" copy of a page (count 0, no cart script) to a
+// shopper who has items in the cart. Fetch the real header counts once in that case.
+if(/(?:^|; )woocommerce_items_in_cart=/.test(document.cookie)&&!window.wc_cart_fragments_params&&window.fetch){
+fetch(<?php echo wp_json_encode( class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) : '' ); ?>,{method:'POST',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+if(!d||!d.fragments)return;
+Object.keys(d.fragments).forEach(function(sel){var nodes;try{nodes=document.querySelectorAll(sel)}catch(e){return}
+Array.prototype.forEach.call(nodes,function(el){var t=document.createElement('template');t.innerHTML=String(d.fragments[sel]).trim();if(t.content.firstElementChild)el.replaceWith(t.content.firstElementChild)})});
+}).catch(function(){});
+}
 addEventListener('pagehide',function(){left=state()});
 addEventListener('pageshow',function(e){if(e.persisted&&left!==null&&left!==state())location.reload()});
 })();</script>
