@@ -12,7 +12,8 @@
  *    (refunded / cancelled / returned), or the customer has already reviewed
  *    every product in it.
  *  - Delay: 4 days, filter `safestore_review_request_delay_days`.
- *  - Turn off: add_filter( 'safestore_review_request_enabled', '__return_false' );
+ *  - OFF by default until the shop owner decides. Turn on:
+ *    add_filter( 'safestore_review_request_enabled', '__return_true' );
  *  - Uses Action Scheduler (bundled with WooCommerce), group "safestore".
  *
  * @package safestore-minimal
@@ -23,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function safestore_review_request_enabled() {
-	return (bool) apply_filters( 'safestore_review_request_enabled', true );
+	return (bool) apply_filters( 'safestore_review_request_enabled', false );
 }
 
 /**
