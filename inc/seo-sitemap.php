@@ -185,6 +185,91 @@ function safestore_seo_sitemap_nocache_headers() {
 }
 add_action( 'template_redirect', 'safestore_seo_sitemap_nocache_headers', 0 );
 
+/**
+ * Page cache purging.
+ *
+ * Until 2026-12 every product save and every stock movement ran "purge all", so
+ * one order or one API sync emptied the cache of the whole site and the next
+ * visitor of every page waited for PHP. Now:
+ *  - someone edits a product or page in wp-admin            -> purge all (as before);
+ *  - an order / API sync changes something shoppers see on
+ *    other pages (price, stock status, name, image, ...)    -> purge all (as before);
+ *  - only the stock quantity moved, or nothing changed      -> that product page only.
+ */
+function safestore_seo_purge_everything() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+
+	if ( function_exists( 'rank_math_clear_cache' ) ) {
+		rank_math_clear_cache();
+	} elseif ( class_exists( '\\RankMath\\Helper' ) && method_exists( '\\RankMath\\Helper', 'clear_cache' ) ) {
+		\RankMath\Helper::clear_cache();
+	}
+
+	// Response already on its way: let LiteSpeed queue the purge instead of losing it.
+	if ( headers_sent() ) {
+		add_filter( 'litespeed_delay_purge', '__return_true' );
+	}
+	do_action( 'litespeed_purge_all' );
+}
+
+/**
+ * Fingerprint of everything a product shows outside its own stock quantity.
+ *
+ * @param WC_Product $product Parent (non-variation) product.
+ * @return string
+ */
+function safestore_seo_product_fingerprint( $product ) {
+	$one = static function ( $p ) {
+		$from = $p->get_date_on_sale_from();
+		$to   = $p->get_date_on_sale_to();
+		return array(
+			$p->get_status(),
+			(string) $p->get_regular_price(),
+			(string) $p->get_sale_price(),
+			(string) $p->get_price(),
+			$from ? $from->getTimestamp() : 0,
+			$to ? $to->getTimestamp() : 0,
+			$p->get_stock_status(),
+			(int) $p->get_image_id(),
+			$p->get_sku(),
+		);
+	};
+
+	$data = array(
+		$one( $product ),
+		$product->get_type(),
+		$product->get_name(),
+		$product->get_slug(),
+		$product->get_catalog_visibility(),
+		$product->get_featured(),
+		$product->get_menu_order(),
+		$product->get_short_description(),
+		$product->get_description(),
+		$product->get_gallery_image_ids(),
+		$product->get_category_ids(),
+		$product->get_tag_ids(),
+		taxonomy_exists( 'product_brand' ) ? wp_get_object_terms( $product->get_id(), 'product_brand', array( 'fields' => 'ids' ) ) : array(),
+		(string) $product->get_average_rating(),
+		(int) $product->get_review_count(),
+		get_post_meta( $product->get_id(), '_sft_bulk_tiers', true ),
+		get_post_meta( $product->get_id(), 'rank_math_title', true ),
+		get_post_meta( $product->get_id(), 'rank_math_description', true ),
+	);
+	foreach ( $product->get_attributes() as $key => $attribute ) {
+		$data[] = array( $key, is_object( $attribute ) ? $attribute->get_data() : $attribute );
+	}
+	foreach ( $product->get_children() as $child_id ) {
+		$child  = wc_get_product( $child_id );
+		$data[] = $child ? array( $child_id, $one( $child ), $child->get_attributes() ) : array( $child_id );
+	}
+
+	return md5( (string) wp_json_encode( $data ) );
+}
+
 function safestore_seo_purge_caches_on_content_change( $post_id ) {
 	$post_id = (int) $post_id;
 	if ( $post_id <= 0 || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
@@ -196,34 +281,58 @@ function safestore_seo_purge_caches_on_content_change( $post_id ) {
 		return;
 	}
 
-	if ( function_exists( 'rank_math_clear_cache' ) ) {
-		rank_math_clear_cache();
-	} elseif ( class_exists( '\\RankMath\\Helper' ) && method_exists( '\\RankMath\\Helper', 'clear_cache' ) ) {
-		\RankMath\Helper::clear_cache();
+	// Pages, and any edit made by a person in wp-admin (including quick / bulk edit).
+	$is_product = in_array( $post_type, array( 'product', 'product_variation' ), true );
+	if ( ! $is_product || ! function_exists( 'wc_get_product' ) || ( is_admin() && current_user_can( 'edit_products' ) ) ) {
+		safestore_seo_purge_everything();
+		return;
 	}
 
-	do_action( 'litespeed_purge_all' );
-	do_action( 'litespeed_purge_url', home_url( '/sitemap_index.xml' ) );
-	do_action( 'litespeed_purge_url', home_url( '/product-sitemap.xml' ) );
-	do_action( 'litespeed_purge_url', home_url( '/page-sitemap.xml' ) );
+	// Orders, REST API and cron: decide once the request has written everything.
+	$parent_id = 'product_variation' === $post_type ? (int) wp_get_post_parent_id( $post_id ) : $post_id;
+	if ( $parent_id <= 0 ) {
+		return;
+	}
+	do_action( 'litespeed_purge_post', $parent_id );
 
-	if ( function_exists( 'wp_cache_flush' ) ) {
-		wp_cache_flush();
+	if ( empty( $GLOBALS['safestore_seo_changed_products'] ) ) {
+		$GLOBALS['safestore_seo_changed_products'] = array();
+		// Before LiteSpeed sends its headers (shutdown, priority 0).
+		add_action( 'shutdown', 'safestore_seo_purge_if_products_changed', -10 );
+	}
+	$GLOBALS['safestore_seo_changed_products'][ $parent_id ] = true;
+}
+
+function safestore_seo_purge_if_products_changed() {
+	$ids = isset( $GLOBALS['safestore_seo_changed_products'] ) ? array_keys( (array) $GLOBALS['safestore_seo_changed_products'] ) : array();
+	foreach ( $ids as $id ) {
+		clean_post_cache( $id );
+		$product = wc_get_product( $id );
+		$new     = $product ? safestore_seo_product_fingerprint( $product ) : 'gone';
+		if ( (string) get_post_meta( $id, '_sft_cache_fingerprint', true ) !== $new ) {
+			// First sight of a product also lands here: one extra purge, never a stale page.
+			if ( $product ) {
+				update_post_meta( $id, '_sft_cache_fingerprint', $new );
+			}
+			safestore_seo_purge_everything();
+		}
 	}
 }
 add_action( 'save_post_product', 'safestore_seo_purge_caches_on_content_change', 20 );
 add_action( 'save_post_page', 'safestore_seo_purge_caches_on_content_change', 20 );
 add_action( 'woocommerce_update_product', 'safestore_seo_purge_caches_on_content_change', 20 );
-add_action( 'woocommerce_product_set_stock', function ( $product ) {
-	if ( is_object( $product ) && method_exists( $product, 'get_id' ) ) {
-		safestore_seo_purge_caches_on_content_change( $product->get_id() );
-	}
-}, 20 );
-add_action( 'woocommerce_variation_set_stock', function ( $product ) {
-	if ( is_object( $product ) && method_exists( $product, 'get_id' ) ) {
-		safestore_seo_purge_caches_on_content_change( $product->get_id() );
-	}
-}, 20 );
+foreach ( array( 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock' ) as $safestore_seo_stock_hook ) {
+	add_action(
+		$safestore_seo_stock_hook,
+		function ( $product ) {
+			if ( is_object( $product ) && method_exists( $product, 'get_id' ) ) {
+				safestore_seo_purge_caches_on_content_change( $product->get_id() );
+			}
+		},
+		20
+	);
+}
+unset( $safestore_seo_stock_hook );
 
 function safestore_seo_home_structured_data() {
 	if ( is_admin() || ! ( is_front_page() || is_page_template( 'page-home.php' ) ) ) {
