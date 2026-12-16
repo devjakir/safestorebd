@@ -133,7 +133,7 @@ function safestore_send_review_request( $order_id ) {
 	?>
 	<p><?php echo esc_html( $name ? sprintf( /* translators: %s: first name. */ __( 'Hi %s,', 'safestore-minimal' ), $name ) : __( 'Hi,', 'safestore-minimal' ) ); ?></p>
 	<p><?php esc_html_e( 'Thank you for buying from SafeStoreBD. If the product reached you in good shape, please take one minute to rate it. Your honest review helps other workers and companies in Bangladesh choose the right safety gear.', 'safestore-minimal' ); ?></p>
-	<p>আপনার মতামত অন্য ক্রেতাদের সঠিক পণ্য বেছে নিতে সাহায্য করে — এক মিনিটে একটা রিভিউ দিন। পণ্যের ছবি দিলে আরও ভালো।</p>
+	<p>আপনার মতামত অন্য ক্রেতাদের সঠিক পণ্য বেছে নিতে সাহায্য করে — এক মিনিটে একটা রিভিউ দিন।</p>
 	<table cellspacing="0" cellpadding="0" border="0" style="width:100%;margin:16px 0;">
 		<?php foreach ( $products as $product ) : ?>
 			<?php
