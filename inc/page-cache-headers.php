@@ -53,6 +53,26 @@ function safestore_replace_session_nostore_header() {
 add_action( 'template_redirect', 'safestore_replace_session_nostore_header', 99 );
 
 /**
+ * JS that fills in the header cart count when the page HTML came from the page
+ * cache as the "empty cart" copy (count 0, no cart-fragments script) while the
+ * shopper does have items. Runs once; does nothing on pages that already load
+ * WooCommerce's cart-fragments script (cart, checkout, logged-in users).
+ */
+function safestore_cart_sync_js() {
+	$endpoint = class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) : '';
+	if ( '' === $endpoint ) {
+		return '';
+	}
+	return "if(/(?:^|; )woocommerce_items_in_cart=/.test(document.cookie)&&!window.wc_cart_fragments_params&&window.fetch){\n"
+		. 'fetch(' . wp_json_encode( $endpoint ) . ",{method:'POST',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){\n"
+		. "if(!d||!d.fragments)return;\n"
+		. "Object.keys(d.fragments).forEach(function(sel){var nodes;try{nodes=document.querySelectorAll(sel)}catch(e){return}\n"
+		. "Array.prototype.forEach.call(nodes,function(el){var t=document.createElement('template');t.innerHTML=String(d.fragments[sel]).trim();if(t.content.firstElementChild)el.replaceWith(t.content.firstElementChild)})});\n"
+		. "}).catch(function(){});\n"
+		. "}\n";
+}
+
+/**
  * On "Back" the browser shows its own copy: either the frozen page (bfcache) or
  * the HTML it stored earlier. If the cart (or, for a frozen page, the wishlist /
  * compare list) changed on another page meanwhile, reload once so the header
@@ -62,6 +82,11 @@ function safestore_bfcache_freshness_script() {
 	if ( ! safestore_is_public_cacheable_page() ) {
 		// Account / cart / logged-in pages: remember the login state for the check below.
 		echo '<script id="sft-login-state">try{sessionStorage.setItem("sft_in","' . ( is_user_logged_in() ? '1' : '0' ) . '")}catch(e){}</script>' . "\n";
+		// Pages such as Track Order can still come from the page cache: fix the cart count there too.
+		$sync = safestore_cart_sync_js();
+		if ( '' !== $sync ) {
+			echo '<script id="sft-cart-sync">(function(){' . "\n" . $sync . '})();</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static JS + wp_json_encode'd URL.
+		}
 		return;
 	}
 	?>
@@ -78,13 +103,7 @@ else{sessionStorage.setItem(key,cart())}
 }catch(e){}
 // The page cache can hand the "empty cart" copy of a page (count 0, no cart script) to a
 // shopper who has items in the cart. Fetch the real header counts once in that case.
-if(/(?:^|; )woocommerce_items_in_cart=/.test(document.cookie)&&!window.wc_cart_fragments_params&&window.fetch){
-fetch(<?php echo wp_json_encode( class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( 'get_refreshed_fragments' ) : '' ); ?>,{method:'POST',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
-if(!d||!d.fragments)return;
-Object.keys(d.fragments).forEach(function(sel){var nodes;try{nodes=document.querySelectorAll(sel)}catch(e){return}
-Array.prototype.forEach.call(nodes,function(el){var t=document.createElement('template');t.innerHTML=String(d.fragments[sel]).trim();if(t.content.firstElementChild)el.replaceWith(t.content.firstElementChild)})});
-}).catch(function(){});
-}
+<?php echo safestore_cart_sync_js(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 addEventListener('pagehide',function(){left=state()});
 addEventListener('pageshow',function(e){if(e.persisted&&left!==null&&left!==state())location.reload()});
 })();</script>

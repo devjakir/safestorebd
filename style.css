@@ -3430,3 +3430,8 @@ button.sft-header-action--account {
     display: none;
   }
 }
+
+/* Fluent Forms (contact, bulk quote): use the store's red instead of the plugin's default blue for the submit button and focus colour. */
+.fluentform {
+  --fluentform-primary: var(--ss-brand);
+}
