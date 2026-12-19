@@ -85,7 +85,7 @@ function safestore_pl_ship_data( $product ) {
 
 /**
  * Delivery charge when the Steadfast method is not live (the live site still
- * uses WooCommerce Flat rate: ৳80 Dhaka, ৳130 elsewhere). Asks WooCommerce what
+ * uses WooCommerce Flat rate: ৳80 Dhaka, ৳135 elsewhere). Asks WooCommerce what
  * its own zones / methods charge for this product in every district — the same
  * calculation checkout runs — at quantity 1 and 2, so the form can price any
  * quantity: first + (qty − 1) × extra. One calculation per shipping zone, cached

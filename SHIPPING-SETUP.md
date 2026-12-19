@@ -3,7 +3,7 @@
 Last updated: 6 November 2026
 
 The delivery charge at checkout used to be two WooCommerce **Flat rate** methods,
-both stored in the database: ৳80 for the Dhaka zone and ৳130 for the rest of
+both stored in the database: ৳80 for the Dhaka zone and ৳135 (৳130 before 2026-12-19) for the rest of
 Bangladesh. They ignored weight and quantity. The theme now adds a
 **Steadfast Courier** shipping method that charges by parcel weight and delivery
 area. The new rates start only after the admin steps below.
