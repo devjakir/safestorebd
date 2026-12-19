@@ -21,9 +21,9 @@ function safestore_wa_defaults() {
         'title'        => __('SafeStoreBD', 'safestore-minimal'),
         'subtitle'     => __('Typically replies within minutes', 'safestore-minimal'),
         'welcome'      => __('Hi there! How can we help you today?', 'safestore-minimal'),
-        'hours_text'   => function_exists('safestore_store_hours') ? safestore_store_hours() : __('Sat–Thu, 9am–8pm (Friday closed)', 'safestore-minimal'),
+        'hours_text'   => function_exists('safestore_store_hours') ? safestore_store_hours() : __('Sat–Thu, 9am–7pm (Friday closed)', 'safestore-minimal'),
         'open_time'    => '09:00',
-        'close_time'   => '20:00',
+        'close_time'   => '19:00',
         'closed_days'  => array(5), // 0 = Sunday … 6 = Saturday; Friday closed.
         'offline_note' => __('We are offline right now — send a message and we will reply as soon as we are back.', 'safestore-minimal'),
         'position'     => 'right',

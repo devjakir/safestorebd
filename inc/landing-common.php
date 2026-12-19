@@ -127,7 +127,7 @@ function safestore_lp_contact() {
 		'email'     => $emails ? (string) reset( $emails ) : '',
 		'shop'      => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ),
 		'logo'      => function_exists( 'safestore_brand_logo_svg' ) ? safestore_brand_logo_svg() : array( 'url' => '', 'width' => 0, 'height' => 0 ),
-		'hours'     => 'শনি–বৃহস্পতি, সকাল ৯টা – রাত ৮টা',
+		'hours'     => 'শনি–বৃহস্পতি, সকাল ৯টা – সন্ধ্যা ৭টা',
 	);
 	return $c;
 }
