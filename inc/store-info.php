@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** "Sat–Thu, 9am–8pm (Friday closed)". */
+/** "Sat–Thu, 9am–7pm (Friday closed)". */
 function safestore_store_hours() {
-	$hours = defined( 'SFT_STORE_HOURS' ) ? (string) SFT_STORE_HOURS : __( 'Sat–Thu, 9am–8pm (Friday closed)', 'safestore-minimal' );
+	$hours = defined( 'SFT_STORE_HOURS' ) ? (string) SFT_STORE_HOURS : __( 'Sat–Thu, 9am–7pm (Friday closed)', 'safestore-minimal' );
 	return (string) apply_filters( 'safestore_store_hours', $hours );
 }
 

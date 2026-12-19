@@ -204,7 +204,7 @@ $sbl_emails    = function_exists( 'safestore_contact_email_addresses' ) ? safest
 $sbl_email     = $sbl_emails ? reset( $sbl_emails ) : '';
 $sbl_shop      = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 $sbl_logo      = safestore_brand_logo_svg();
-$sbl_hours     = 'শনি–বৃহস্পতি, সকাল ৯টা – রাত ৮টা';
+$sbl_hours     = 'শনি–বৃহস্পতি, সকাল ৯টা – সন্ধ্যা ৭টা';
 
 $sbl_state  = safestore_bl_form_state();
 $sbl_old    = $sbl_state['old'];
