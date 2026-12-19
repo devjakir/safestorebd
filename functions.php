@@ -113,6 +113,9 @@ require get_template_directory() . '/inc/product-landing.php';
 // Category campaign landing (page-templates/template-category-landing.php): pick several products, one order on the page.
 require get_template_directory() . '/inc/category-landing.php';
 
+// Product page: same item in different versions (origin, rating) as linked options.
+require get_template_directory() . '/inc/product-versions.php';
+
 function safestore_minimal_enqueue_assets() {
     $version = wp_get_theme()->get('Version');
 
