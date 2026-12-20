@@ -44,7 +44,7 @@ function safestore_pl_defaults() {
 			'more'     => array(
 				'lblbx-safety-shoes-price-in-bangladesh',
 				'tinggu-safety-shoes',
-				'solex-super-safety-shoes-bd',
+				'solex-super-safety-shoes',
 				'runner-ss4-steel-toe-safety-shoes',
 				'gat-safety-shoes',
 				'vaultex-safety-helmet',
