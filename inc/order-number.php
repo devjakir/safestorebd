@@ -1,11 +1,13 @@
 <?php
 /**
- * Order numbers: SF-201226-001375 (prefix, the order's date as day + month +
- * year in Bangladesh time, serial that never resets). The serial continues
- * from the highest old order number; old orders keep their number, including
- * those from before 20 Dec 2026 with month + year only (SF-1226-001374).
- * Orders can be found by the full number in either format or by the last
- * digits (Track order, admin search, admin live search).
+ * Order numbers: SF-001375 (prefix + a serial that never resets, like
+ * Shopify's #1001). Short on purpose: customers read it out on the phone and
+ * couriers copy it by hand; the order date is on the order itself.
+ * The serial continues from the highest old order number. Old orders keep
+ * their number, which may carry a date part: month + year (SF-1226-001374,
+ * before 20 Dec 2026) or day + month + year (SF-201226-001375, 20 Dec 2026).
+ * Orders can be found by the full number in any of these formats or by the
+ * last digits (Track order, admin search, admin live search).
  *
  * @package SafeStoreBD
  */
@@ -14,19 +16,17 @@ defined( 'ABSPATH' ) || exit;
 
 const SAFESTORE_ORDER_NUMBER_PREFIX   = 'SF';
 const SAFESTORE_ORDER_NUMBER_DIGITS   = 6;
-const SAFESTORE_ORDER_NUMBER_TZ       = 'Asia/Dhaka';
 const SAFESTORE_ORDER_NUMBER_META     = '_sft_order_number';
 const SAFESTORE_ORDER_NUMBER_SEQ_META = '_sft_order_seq';
 const SAFESTORE_ORDER_NUMBER_COUNTER  = 'safestore_order_number_counter';
-// Date part: day + month + year (201226 = 20 Dec 2026). Numbers made before 20 Dec 2026 use month + year (1226).
-const SAFESTORE_ORDER_NUMBER_DATE     = 'dmy';
-// Lengths of the date part that a typed number may carry: current and old format.
+// Old numbers carry a date part between prefix and serial: 6 digits (day + month + year,
+// 20 Dec 2026) or 4 (month + year, before). A number typed without dashes may hold either.
 const SAFESTORE_ORDER_NUMBER_DATE_LENGTHS = array( 6, 4 );
 
+/** SF-001375. $date is unused since numbers carry no date; kept for callers. */
 function safestore_order_number_format( $seq, $date = null ) {
-	$time   = $date instanceof DateTimeInterface ? $date->getTimestamp() : time();
-	$period = ( new DateTimeImmutable( '@' . $time ) )->setTimezone( new DateTimeZone( SAFESTORE_ORDER_NUMBER_TZ ) )->format( SAFESTORE_ORDER_NUMBER_DATE );
-	return sprintf( '%s-%s-%0' . SAFESTORE_ORDER_NUMBER_DIGITS . 'd', SAFESTORE_ORDER_NUMBER_PREFIX, $period, (int) $seq );
+	unset( $date );
+	return sprintf( '%s-%0' . SAFESTORE_ORDER_NUMBER_DIGITS . 'd', SAFESTORE_ORDER_NUMBER_PREFIX, (int) $seq );
 }
 
 function safestore_order_number_statuses( $include_trash = true ) {
@@ -185,9 +185,9 @@ function safestore_order_number_clean( $input ) {
 }
 
 /**
- * Order ID from a typed number: "SF-201226-001375", "sf201226001375",
- * "SF-1226-001354", "sf1226001354", "001354", "1354", or an old order's
- * number ("1353"). 0 when not found.
+ * Order ID from a typed number: "SF-001375", "sf001375", "001375", "1375",
+ * an old dated number ("SF-201226-001375", "sf1226001354"), or an old
+ * order's plain number ("1353"). 0 when not found.
  */
 function safestore_order_number_find( $input ) {
 	$text = safestore_order_number_clean( $input );
@@ -200,7 +200,7 @@ function safestore_order_number_find( $input ) {
 	}
 	$last       = end( $groups );
 	$candidates = array( $last );
-	// Typed without dashes: the date part (6 or 4 digits) comes before the serial.
+	// Typed without dashes, an old dated number: the date part (6 or 4 digits) comes before the serial.
 	if ( 1 === count( $groups ) ) {
 		foreach ( SAFESTORE_ORDER_NUMBER_DATE_LENGTHS as $date_len ) {
 			if ( strlen( $last ) >= $date_len + SAFESTORE_ORDER_NUMBER_DIGITS ) {
@@ -238,11 +238,11 @@ function safestore_order_number_search( $input, $limit = 8 ) {
 		$ids[] = $exact;
 	}
 
-	// Typed without dashes, "SF201226001" or "SF1226001": the date part may be
-	// 6 digits (current) or 4 (before 20 Dec 2026), so look for both shapes.
+	// Typed without dashes, "SF0013", "SF201226001" or "SF1226001": current
+	// numbers have no date part, old ones 6 or 4 digits, so look for every shape.
 	$patterns = array( $text );
 	if ( preg_match( '/^([A-Z]+)-?(\d+)$/', $text, $m ) ) {
-		$patterns = array();
+		$patterns = array( $m[1] . '-' . $m[2] );
 		foreach ( SAFESTORE_ORDER_NUMBER_DATE_LENGTHS as $date_len ) {
 			$patterns[] = strlen( $m[2] ) > $date_len
 				? $m[1] . '-' . substr( $m[2], 0, $date_len ) . '-' . substr( $m[2], $date_len )
@@ -278,7 +278,7 @@ function safestore_order_number_search( $input, $limit = 8 ) {
 	return array_slice( array_values( array_unique( array_map( 'intval', $ids ) ) ), 0, $limit );
 }
 
-// Before WooCommerce's wc_sanitize_order_id (priority 10), which turns "SF-201226-001375" into -201226.
+// Before WooCommerce's wc_sanitize_order_id (priority 10), which cannot read "SF-001375".
 add_filter(
 	'woocommerce_shortcode_order_tracking_order_id',
 	static function ( $order_id ) {
