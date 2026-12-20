@@ -80,6 +80,14 @@
   margin: 0;
   overflow: hidden;
   background: var(--ss-surface);
+  aspect-ratio: 1 / 1;
+}
+
+/* Keeps the thumbnail row's place until the slider script adds it. */
+.sft-pdp__col--media .woocommerce-product-gallery:has(.woocommerce-product-gallery__image + .woocommerce-product-gallery__image):not(:has(.flex-control-thumbs))::after {
+  content: "";
+  display: block;
+  height: 95px;
 }
 
 .sft-pdp__col--media .woocommerce-product-gallery__image {
@@ -133,7 +141,9 @@
   padding: 14px 16px 16px !important;
   gap: 8px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   list-style: none;
   background: var(--sft-pdp-surface);
   border-top: 1px solid var(--sft-pdp-border);
@@ -141,11 +151,16 @@
 
 .sft-pdp .flex-control-thumbs li {
   width: 64px !important;
+  flex: 0 0 64px;
   float: none !important;
   margin: 0 !important;
 }
 
 .sft-pdp .flex-control-thumbs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   border-radius: var(--ss-radius);
   border: 2px solid transparent;
   opacity: 0.75;

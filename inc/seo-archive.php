@@ -154,12 +154,12 @@ function safestore_seo_term_description_parts( $term_id ) {
  * (first page only, never on filtered views).
  */
 function safestore_seo_archive_guide() {
-	if ( ! function_exists( 'is_product_taxonomy' ) || is_paged() || is_search() || safestore_seo_is_filtered_archive() ) {
+	if ( ! function_exists( 'is_product_taxonomy' ) || ! is_product_taxonomy() || is_paged() || is_search() || safestore_seo_is_filtered_archive() ) {
 		return;
 	}
 
 	$term = function_exists( 'safestore_minimal_shop_current_term' ) ? safestore_minimal_shop_current_term() : null;
-	if ( ! ( $term instanceof WP_Term ) || ! is_product_taxonomy() ) {
+	if ( ! ( $term instanceof WP_Term ) ) {
 		return;
 	}
 
