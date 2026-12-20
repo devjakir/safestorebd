@@ -74,7 +74,7 @@ $bl = array(
 				array( 'label' => 'সেফটি হেলমেট', 'products' => array( 'vaultex-safety-helmet', 'udyogi-safety-helmet-yellow', 'super-safe-guard-safety-helmet' ) ),
 				array( 'label' => 'হাই-ভিস সেফটি ভেস্ট', 'products' => array( 'zipper-safety-vest', 'worker-reflective-vest', 'multi-pocket-safety-vest-bangladesh' ) ),
 				array( 'label' => 'ওয়ার্ক গ্লাভস', 'products' => array( 'cut-resistant-gloves-bangladesh' ) ),
-				array( 'label' => 'স্টিল-টো সেফটি শু', 'products' => array( 'solex-super-safety-shoes-bd', 'runner-ss4-steel-toe-safety-shoes', 'haojia-safety-shoes-price-in-bangladesh' ) ),
+				array( 'label' => 'স্টিল-টো সেফটি শু', 'products' => array( 'solex-super-safety-shoes', 'runner-ss4-steel-toe-safety-shoes', 'haojia-safety-shoes-price-in-bangladesh' ) ),
 			),
 			'price'   => '', // TODO: bulk per-person price.
 			'feature' => true,
