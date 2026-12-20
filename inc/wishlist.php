@@ -68,7 +68,7 @@ function safestore_wishlist_clean_ids( $raw ) {
 
 /** Card data for one product, or null when it should not be shown. */
 function safestore_wishlist_product_payload( $product ) {
-	if ( ! $product instanceof WC_Product || 'publish' !== $product->get_status() || ! $product->is_visible() ) {
+	if ( ! $product instanceof WC_Product || 'publish' !== $product->get_status() || ( ! $product->is_visible() && ! safestore_version_is_hidden( $product ) ) ) {
 		return null;
 	}
 
