@@ -61,7 +61,7 @@ add_action( 'wp_enqueue_scripts', 'safestore_cart_page_enqueue', 20 );
 
 /**
  * Notes under the checkout button. Same facts the footer already states
- * (payment methods, genuine stock); the delivery line only shows when the
+ * (payment methods, checked stock); the delivery line only shows when the
  * cart ships, because the courier charge follows the district / thana
  * entered at checkout.
  */
@@ -80,7 +80,7 @@ function safestore_cart_totals_notes() {
 	);
 	$notes[] = array(
 		'icon' => '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
-		'text' => __( '100% genuine imported stock.', 'safestore-minimal' ),
+		'text' => __( 'Imported and local stock, checked in Dhaka.', 'safestore-minimal' ),
 	);
 
 	/**

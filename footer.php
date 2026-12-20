@@ -175,7 +175,7 @@ function sfx_footer_icon( $name ) {
 				<div class="sfx-metagroup">
 					<span class="sfx-meta__label"><?php esc_html_e( 'Sourcing', 'safestore-minimal' ); ?></span>
 					<ul class="sfx-pills">
-						<li class="sfx-cert"><?php esc_html_e( '100% Genuine Imported Stock', 'safestore-minimal' ); ?></li>
+						<li class="sfx-cert"><?php esc_html_e( 'Imported & Local, Checked in Dhaka', 'safestore-minimal' ); ?></li>
 					</ul>
 				</div>
 			</div>

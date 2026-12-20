@@ -199,7 +199,7 @@ while ( have_posts() ) :
 					<section class="sft-about-section" aria-labelledby="sft-about-source-heading">
 						<h2 class="sft-about-h2" id="sft-about-source-heading"><?php esc_html_e( 'How we source, and what we promise', 'safestore-minimal' ); ?></h2>
 						<p class="sft-about-summary-text">
-							<?php esc_html_e( 'We import our stock and check it in Dhaka before it is listed. We are a supplier, not a testing lab, so we do not issue certificates of our own. What we do instead:', 'safestore-minimal' ); ?>
+							<?php esc_html_e( 'Some of our stock is imported and some is made in Bangladesh. We check it in Dhaka before it is listed. We are a supplier, not a testing lab, so we do not issue certificates of our own. What we do instead:', 'safestore-minimal' ); ?>
 						</p>
 						<ul class="sft-about-highlights">
 							<?php foreach ( $promises as $item ) : ?>

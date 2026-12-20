@@ -56,11 +56,11 @@ $steps = array(
 $includes = array(
 	__( 'Volume pricing on 50 and 100+ pieces', 'safestore-minimal' ),
 	__( 'VAT invoice (Mushak 6.3) and delivery challan', 'safestore-minimal' ),
-	__( 'Standard markings and test certificates on request', 'safestore-minimal' ),
+	__( 'Standard markings, and test certificates where the maker supplies them', 'safestore-minimal' ),
 	__( 'Logo and company name printing on safety vests and helmets', 'safestore-minimal' ),
 	__( 'Size runs for footwear and gloves, mixed per order', 'safestore-minimal' ),
 	__( 'Delivery to all 64 districts; free pickup from Pallabi, Dhaka', 'safestore-minimal' ),
-	__( 'Genuine brand stock: MSA, Honeywell, 3M, Karam and more', 'safestore-minimal' ),
+	__( 'Brands we stock: MSA, Honeywell, 3M, Karam and more', 'safestore-minimal' ),
 );
 
 while ( have_posts() ) :
