@@ -260,6 +260,7 @@ function safestore_perf_defer_script_handles() {
 		'safestore-footwear-sizing',
 		'safestore-pdp-actions',
 		'safestore-product-compare',
+		'cartflows-cart-abandonment-tracking',
 	);
 }
 
