@@ -1142,3 +1142,159 @@
   display: block;
   color: var(--ss-ink-soft);
 }
+
+/*
+ * Variable products with a dropdown (Pack, Size on vests, helmet colour…).
+ * Label sits above a full-width select, "Clear" on the label's line, and the
+ * selected price follows the select directly so it reads as its result:
+ * select → 12px → price → 14px → buttons. Swatch rows (css/color-swatches.css)
+ * and footwear size pills (css/footwear-sizing.css) keep their own layout;
+ * swatch cells stay flex so their Clear link keeps its place.
+ */
+.sft-pdp form.variations_form.cart {
+  display: block;
+  padding: 16px;
+}
+
+.sft-pdp .sft-pdp-trust + form.variations_form.cart {
+  border-top: 1px solid #f1f5f9;
+}
+
+.sft-pdp form.variations_form.cart table.variations,
+.sft-pdp form.variations_form.cart table.variations > tbody,
+.sft-pdp form.variations_form.cart table.variations > tbody > tr,
+.sft-pdp form.variations_form.cart table.variations > tbody > tr > th,
+.sft-pdp form.variations_form.cart table.variations > tbody > tr > td:not(:has(.sft-swatches)) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.sft-pdp form.variations_form.cart table.variations > tbody > tr {
+  position: relative;
+}
+
+.sft-pdp form.variations_form.cart table.variations > tbody > tr + tr {
+  margin-top: 14px;
+}
+
+.sft-pdp form.variations_form.cart table.variations tr:not(:has(.sft-swatches)) > th.label {
+  margin: 0 0 8px;
+  padding-right: 64px;
+  font-size: 13px;
+}
+
+.sft-pdp form.variations_form.cart table.variations tr:not(:has(.sft-swatches)) > th.label label {
+  display: inline;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sft-pdp-ink);
+}
+
+.sft-pdp form.variations_form.cart table.variations tr:not(:has(.sft-swatches)) .reset_variations {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ss-success);
+  text-decoration: none;
+}
+
+.sft-pdp form.variations_form.cart table.variations tr:not(:has(.sft-swatches)) .reset_variations:hover,
+.sft-pdp form.variations_form.cart table.variations tr:not(:has(.sft-swatches)) .reset_variations:focus-visible {
+  text-decoration: underline;
+}
+
+.sft-pdp form.variations_form.cart table.variations td.value select:not(.sft-swatch-select):not(.sft-size-dropdown) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--sft-pdp-border);
+  border-radius: var(--ss-radius);
+  background-color: var(--sft-pdp-surface);
+  color: var(--sft-pdp-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 38px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sft-pdp form.variations_form.cart table.variations td.value select:not(.sft-swatch-select):not(.sft-size-dropdown):hover {
+  border-color: #94a3b8;
+}
+
+.sft-pdp form.variations_form.cart table.variations td.value select:not(.sft-swatch-select):not(.sft-size-dropdown):focus {
+  border-color: var(--ss-muted);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Selected option: price (+ stock / description) right under the select. */
+.sft-pdp form.variations_form.cart .single_variation_wrap {
+  margin: 0;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation.single_variation {
+  margin: 12px 0 0;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-price {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-price .price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-price .price del {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-price .price ins {
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-description:empty,
+.sft-pdp form.variations_form.cart .woocommerce-variation-availability:empty,
+.sft-pdp form.variations_form.cart .woocommerce-variation-price:empty {
+  display: none;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-description p {
+  margin: 0 0 6px;
+  font-size: var(--ss-text-sm);
+  color: var(--sft-pdp-muted);
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-availability .stock {
+  margin: 8px 0 0;
+}
+
+.sft-pdp form.variations_form.cart .woocommerce-variation-add-to-cart {
+  margin: 14px 0 0;
+}
