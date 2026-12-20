@@ -235,6 +235,11 @@ function safestore_perf_jquery_loading() {
 		return;
 	}
 
+	// Contact page: the template prints the Fluent Forms script late and blocking, so jQuery must be ready before it.
+	if ( is_page( 'contact' ) ) {
+		return;
+	}
+
 	// Only jquery-core carries a src. `jquery` is a dependency-only alias, and
 	// WP 6.3+ emits a _doing_it_wrong notice if a strategy is set on it.
 	if ( version_compare( get_bloginfo( 'version' ), '6.3', '>=' ) ) {
