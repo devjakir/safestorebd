@@ -629,10 +629,11 @@ function safestore_bulk_card_badge( $product = null ) {
 add_action( 'safestore_product_card_after_price', 'safestore_bulk_card_badge' );
 
 // Chip / nudge / advance-box styles are small: inline instead of another request.
+// The card body is a flex column, so the chip needs align-self + fit-content to stay as wide as its text.
 add_action(
 	'wp_head',
 	static function () {
-		$css = '.sft-bulk-chip{display:inline-block;margin:2px 0 4px;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#166534;font-size:11.5px;font-weight:600;line-height:1.5}'
+		$css = '.sft-bulk-chip{display:inline-block;align-self:flex-start;width:fit-content;max-width:100%;margin:2px 0 4px;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#166534;font-size:11.5px;font-weight:600;line-height:1.5}'
 			. '.sft-bulk-nudge{margin:4px 0 0;font-size:12.5px;font-weight:600;color:#166534}'
 			. '.sft-bulk-cart-price ins{text-decoration:none;font-weight:600;color:#166534}'
 			. '.sft-sticky-atc__bulk{display:block;font-size:11.5px;font-weight:600;color:#166534;line-height:1.3}';
