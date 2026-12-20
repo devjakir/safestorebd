@@ -516,7 +516,7 @@ function safestore_minimal_pdp_contact_row() {
 function safestore_minimal_pdp_trust_line() {
     $line = apply_filters(
         'safestore_minimal_pdp_trust_line',
-        __('Fast dispatch from Dhaka · Genuine brand stock · Bulk & corporate quotes', 'safestore-minimal')
+        __('Fast dispatch from Dhaka · 7-day returns · Bulk & corporate quotes', 'safestore-minimal')
     );
     if ($line === false || $line === '') {
         return;
