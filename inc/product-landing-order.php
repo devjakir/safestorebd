@@ -54,7 +54,7 @@ function safestore_pl_districts() {
 
 /**
  * What the form needs to show the delivery charge before the order: the
- * courier's lane prices, per-unit parcel weight, and which places are not
+ * courier's price table, per-unit parcel weight, and which places are not
  * "outside Dhaka". Computed with the courier's own functions, so the page
  * and the order agree. null while the courier method is not live.
  */
@@ -62,8 +62,7 @@ function safestore_pl_ship_data( $product ) {
 	if ( ! function_exists( 'safestorebd_courier_public_rates' ) || ! function_exists( 'safestorebd_courier_lane' ) ) {
 		return null;
 	}
-	$rates = safestorebd_courier_public_rates();
-	if ( ! $rates ) {
+	if ( ! safestorebd_courier_public_rates() ) {
 		return null;
 	}
 	$kg    = safestore_lp_product_kg( $product );
@@ -80,7 +79,8 @@ function safestore_pl_ship_data( $product ) {
 			$suburbs[] = $thana;
 		}
 	}
-	return array( 'rates' => $rates, 'kg' => $kg, 'lanes' => $lanes, 'sub' => $suburbs );
+	$table = ( new SafeStoreBD_Shipping_Courier() )->get_table();
+	return array( 'slabs' => $table['slabs'], 'over' => $table['over'], 'kg' => $kg, 'lanes' => $lanes, 'sub' => $suburbs );
 }
 
 /**

@@ -77,8 +77,8 @@ add_filter(
 			'type'              => 'select',
 			'label'             => $i18n['label'],
 			'required'          => true,
-			// No "address-field" class: that would make every thana change
-			// re-run the order-review AJAX, and shipping does not depend on it.
+			// No "address-field" class: inc/shipping-courier.php adds
+			// update_totals_on_change while the weight-based courier is live.
 			'class'             => array( 'form-row-wide', 'sft-thana-field' ),
 			'input_class'       => array( 'sft-thana-select' ),
 			'priority'          => 55,
