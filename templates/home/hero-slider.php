@@ -49,7 +49,7 @@ $hero_slides = array(
 		'cta_secondary' => 'Shop now',
 		'url_secondary' => $shop_url,
 		'image'         => 'safety-shoes',
-		'alt'           => 'Industrial safety shoes and work sneakers in olive, tan and black',
+		'alt'           => 'Yellow KTTA safety gumboot with black, tan and olive industrial safety shoes',
 	),
 );
 

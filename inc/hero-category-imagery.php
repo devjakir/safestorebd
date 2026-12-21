@@ -22,14 +22,24 @@ const SAFESTORE_HERO_IMAGE_H = 720;
 const SAFESTORE_HERO_IMAGE_SIZES = '(max-width: 480px) 88vw, (max-width: 900px) 460px, 640px';
 
 /**
+ * URL of one hero file with its mtime as ?ver=, so replacing the artwork under
+ * the same file name also replaces it in the Cloudflare and browser caches.
+ */
+function safestore_hero_image_url( $key, $width ) {
+	$rel  = '/assets/images/hero/hero-' . sanitize_key( (string) $key ) . '-' . (int) $width . 'w.webp';
+	$file = get_template_directory() . $rel;
+	$url  = get_template_directory_uri() . $rel;
+
+	return file_exists( $file ) ? $url . '?ver=' . filemtime( $file ) : $url;
+}
+
+/**
  * Hero image for a slide key ('safety-helmets', 'safety-vests', 'safety-shoes').
  */
 function safestore_hero_slide_image( $key, $alt ) {
-	$base = get_template_directory_uri() . '/assets/images/hero/hero-' . sanitize_key( (string) $key );
-
 	return array(
-		'src'    => $base . '-800w.webp',
-		'srcset' => $base . '-480w.webp 480w, ' . $base . '-800w.webp 800w, ' . $base . '-1200w.webp 1200w',
+		'src'    => safestore_hero_image_url( $key, 800 ),
+		'srcset' => safestore_hero_image_url( $key, 480 ) . ' 480w, ' . safestore_hero_image_url( $key, 800 ) . ' 800w, ' . safestore_hero_image_url( $key, 1200 ) . ' 1200w',
 		'sizes'  => SAFESTORE_HERO_IMAGE_SIZES,
 		'alt'    => (string) $alt,
 		'width'  => SAFESTORE_HERO_IMAGE_W,
@@ -44,7 +54,7 @@ function safestore_hero_slide_image( $key, $alt ) {
 function safestore_hero_first_slide_config() {
 	return array(
 		'image' => 'safety-helmets',
-		'alt'   => 'Safety helmets in white, red, green and yellow',
+		'alt'   => 'White, red and yellow safety helmets, including Vaultex and Udyogi hard hats',
 	);
 }
 
