@@ -4,7 +4,9 @@ Last updated: 22 December 2026
 
 The delivery charge is worked out from the **total parcel weight** and the
 **delivery zone**, using Steadfast's own price slabs (Regular, home delivery,
-pickup Dhaka; checked 21 Dec 2026).
+pickup Dhaka), measured on the steadfast.com.bd/pricing calculator on
+22 Dec 2026 to 0.01 kg. Each kg step allows about 15% extra weight: the 2 kg
+rate applies up to 2.31 kg, the 3 kg rate up to 3.46 kg.
 
 ```
 total weight = Σ (product weight × quantity)
@@ -20,7 +22,8 @@ so the Shipping page and product pages show it too. No code change is needed.
 
 - Clear a row's weight to remove the row. Use the empty rows to add one.
 - A row with an empty price is refused, so a slip never becomes free delivery.
-- Above the last row (20 kg): ৳20 per started extra kg, ৳0 Inside Dhaka.
+- Above the last row (25.76 kg): ৳20 per started extra kg, ৳0 Inside Dhaka. Approximate from about 29 kg; confirm such orders by phone.
+- 7.00, 14.00 and 20.00 kg cost one step more than the weights just above them. That is how Steadfast's calculator bills; the rows copy it.
 - Do not replace the table with a per-kg formula: Steadfast is not linear.
 
 Other settings on the same page: weight of products that have none (1 kg), the

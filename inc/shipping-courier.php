@@ -27,9 +27,11 @@ const SAFESTOREBD_COURIER_EPSILON = 0.001;
 /**
  * Default settings.
  *
- * `slabs` is Steadfast's own price list (Regular, home delivery, pickup Dhaka;
- * steadfast.com.bd/pricing, checked 21 Dec 2026). It is not linear, so it is a
- * table, not a formula. The live table is edited in WooCommerce → Settings →
+ * `slabs` is Steadfast's own price list (Regular, home delivery, pickup Dhaka),
+ * measured on the steadfast.com.bd/pricing calculator on 22 Dec 2026 to 0.01 kg.
+ * Each kg step is allowed about 15% extra weight (2 kg rate up to 2.31 kg). The
+ * calculator bills 7.00, 14.00 and 20.00 kg one step higher than the weights
+ * just above them; those rows are copied as they are. It is a table, not a formula. The live table is edited in WooCommerce → Settings →
  * Shipping → Steadfast Courier; this is only what a fresh install starts with.
  *
  * Row: highest weight in kg, then the price Inside Dhaka / Sub-Dhaka / Outside Dhaka.
@@ -43,22 +45,36 @@ function safestorebd_courier_defaults() {
 		'slabs'           => array(
 			array( 0.20, 55, 105, 115 ),
 			array( 0.60, 65, 105, 115 ),
-			array( 1.20, 75, 105, 135 ),
-			array( 2.30, 95, 125, 155 ),
-			array( 3.30, 115, 145, 175 ),
-			array( 4.30, 135, 165, 195 ),
-			array( 5.50, 155, 185, 215 ),
-			array( 6.50, 175, 205, 235 ),
-			array( 8.00, 195, 225, 255 ),
-			array( 9.00, 215, 245, 275 ),
-			array( 10.00, 280, 265, 295 ),
-			array( 11.00, 280, 285, 315 ),
-			array( 12.00, 280, 305, 335 ),
-			array( 13.00, 280, 325, 355 ),
-			array( 15.00, 280, 345, 375 ),
-			array( 16.00, 280, 365, 395 ),
-			array( 18.00, 280, 405, 435 ),
+			array( 1.21, 75, 105, 135 ),
+			array( 2.31, 95, 125, 155 ),
+			array( 3.46, 115, 145, 175 ),
+			array( 4.60, 135, 165, 195 ),
+			array( 5.76, 155, 185, 215 ),
+			array( 6.91, 175, 205, 235 ),
+			array( 7.00, 195, 225, 255 ),
+			array( 7.06, 175, 205, 235 ),
+			array( 8.20, 195, 225, 255 ),
+			array( 9.36, 215, 245, 275 ),
+			array( 9.99, 235, 265, 295 ),
+			array( 10.51, 280, 265, 295 ),
+			array( 11.66, 280, 285, 315 ),
+			array( 12.81, 280, 305, 335 ),
+			array( 13.96, 280, 325, 355 ),
+			array( 14.00, 280, 345, 375 ),
+			array( 14.11, 280, 325, 355 ),
+			array( 15.26, 280, 345, 375 ),
+			array( 16.41, 280, 365, 395 ),
+			array( 17.56, 280, 385, 415 ),
+			array( 18.71, 280, 405, 435 ),
+			array( 19.86, 280, 425, 455 ),
 			array( 20.00, 280, 445, 475 ),
+			array( 20.01, 280, 425, 455 ),
+			array( 21.16, 280, 445, 475 ),
+			array( 22.00, 280, 465, 495 ),
+			array( 22.31, 400, 465, 495 ),
+			array( 23.46, 400, 485, 515 ),
+			array( 24.61, 400, 505, 535 ),
+			array( 25.76, 400, 525, 555 ),
 		),
 		'over_inside'     => '0',
 		'over_suburb'     => '20',
