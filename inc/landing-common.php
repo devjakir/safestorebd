@@ -220,14 +220,7 @@ function safestore_lp_order_cfg( $product ) {
 
 /** Parcel weight of one unit in kg: the product's own, else the courier's default. */
 function safestore_lp_product_kg( $product ) {
-	$kg = (float) $product->get_weight();
-	if ( $kg > 0 ) {
-		return (float) wc_get_weight( $kg, 'kg' );
-	}
-	if ( class_exists( 'SafeStoreBD_Shipping_Courier' ) ) {
-		return max( 0.0, (float) ( new SafeStoreBD_Shipping_Courier() )->get_option( 'default_weight' ) );
-	}
-	return 0.0;
+	return safestorebd_courier_unit_kg( $product );
 }
 
 /**

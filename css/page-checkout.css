@@ -367,8 +367,19 @@ h3#order_review_heading {
 }
 
 /* Shipping row: method name + price, right-aligned, allowed to wrap. */
-.woocommerce-checkout #order_review .woocommerce-shipping-totals td {
+.woocommerce-checkout #order_review .shop_table tfoot .woocommerce-shipping-totals td {
   white-space: normal;
+}
+
+.woocommerce-checkout #order_review ul#shipping_method .amount {
+  white-space: nowrap;
+}
+
+/* "Bulk order – delivery charge may be confirmed by phone" */
+.sft-ship-bulk-note {
+  margin-top: 4px;
+  font-weight: 400;
+  color: #4b5563;
 }
 
 .woocommerce-checkout #order_review ul#shipping_method {
