@@ -17,7 +17,7 @@
 
 	var BN = '০১২৩৪৫৬৭৮৯';
 	var reduceMotion = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	var ZONES = { inside: 'Inside Dhaka City', suburb: 'Dhaka suburbs', outside: 'Outside Dhaka' };
+	var ZONES = { inside: 'Inside Dhaka', suburb: 'Dhaka Sub-urban', outside: 'Outside Dhaka' };
 
 	function bn(value) {
 		return String(value).replace(/\d/g, function (c) { return BN.charAt(Number(c)); });
@@ -85,7 +85,7 @@
 
 	/* ---- Order form ---------------------------------------------------------
 	 * opts.form     the <form data-spl-form>
-	 * opts.cfg      { thanas, ship: { rates, lanes, sub }, flat: { BD-xx: [first, extra] }, pay }
+	 * opts.cfg      { thanas, ship: { slabs, over, lanes, sub }, flat: { BD-xx: [first, extra] }, pay }
 	 * opts.cart()   → { sub: taka, qty: units, kg: parcel weight } for what is picked now
 	 * opts.gap()    → null, or a function that shows what must be picked first
 	 * opts.params(extra) → tracking params (begin_checkout, add_to_cart, add_payment_info)
@@ -137,11 +137,17 @@
 			if (lane === 'inside' && thana && s.sub.indexOf(thana.value) !== -1) {
 				lane = 'suburb';
 			}
-			if (!s.rates[lane]) {
-				lane = 'outside';
+			var kg = Number(c.kg);
+			var col = { inside: 1, suburb: 2, outside: 3 }[lane];
+			var row = s.slabs.filter(function (r) { return kg <= Number(r[0]) + 0.001; })[0];
+			var cost;
+			if (row) {
+				cost = Number(row[col]);
+			} else {
+				row = s.slabs[s.slabs.length - 1];
+				cost = Number(row[col]) + Math.ceil(kg - Number(row[0]) - 0.001) * Number(s.over[lane]);
 			}
-			var kg = Math.max(1, Math.ceil(Math.round(Number(c.kg) * 100) / 100));
-			return { cost: Number(s.rates[lane].first) + (kg - 1) * Number(s.rates[lane].extra), zone: ZONES[lane] };
+			return { cost: cost, zone: ZONES[lane] + ', ' + kg.toFixed(2) + ' kg' };
 		}
 
 		function refresh() {
