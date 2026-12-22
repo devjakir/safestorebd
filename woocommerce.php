@@ -96,6 +96,14 @@ get_header(); ?>
             <?php woocommerce_content(); ?>
         <?php endif; ?>
 
+        <?php
+        // Buying guide / shop SEO text: below the sidebar + grid, so it is centered in the
+        // whole container and not in the results column (inc/seo-archive.php, inc/shop-filter.php).
+        if ((is_shop() || is_product_taxonomy()) && !empty($GLOBALS['wp_query']->post_count)) {
+            do_action('safestore_after_shop_layout');
+        }
+        ?>
+
     </div>
 </main>
 
