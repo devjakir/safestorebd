@@ -10,7 +10,7 @@
  *
  * 2. Category / brand descriptions can be split with <!--more-->:
  *    the part before it stays in the header above the products (short intro),
- *    the part after it renders below the product grid as a buying guide.
+ *    the part after it renders below the sidebar + grid as a buying guide.
  *    Descriptions without <!--more--> behave exactly as before.
  *
  * @package safestore-minimal
@@ -168,9 +168,9 @@ function safestore_seo_archive_guide() {
 		return;
 	}
 
-	echo '<section class="sft-shop-seo sft-shop-guide" aria-label="' . esc_attr( sprintf( /* translators: %s: category name */ __( '%s buying guide', 'safestore-minimal' ), $term->name ) ) . '">' . wp_kses_post( $guide ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<section class="sft-shop-seo sft-shop-guide" aria-label="' . esc_attr( sprintf( /* translators: %s: category name */ __( '%s buying guide', 'safestore-minimal' ), $term->name ) ) . '"><div class="sft-shop-seo__inner">' . wp_kses_post( $guide ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
-add_action( 'woocommerce_after_shop_loop', 'safestore_seo_archive_guide', 25 );
+add_action( 'safestore_after_shop_layout', 'safestore_seo_archive_guide', 25 );
 
 /**
  * Allow post-level HTML (h2/h3, tables, lists) in product category and brand
