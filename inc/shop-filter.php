@@ -248,9 +248,9 @@ function safestore_minimal_shop_seo_content() {
 		return;
 	}
 
-	echo '<section class="sft-shop-seo">' . wp_kses_post( apply_filters( 'the_content', $content ) ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<section class="sft-shop-seo"><div class="sft-shop-seo__inner">' . wp_kses_post( apply_filters( 'the_content', $content ) ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
-add_action( 'woocommerce_after_shop_loop', 'safestore_minimal_shop_seo_content', 20 );
+add_action( 'safestore_after_shop_layout', 'safestore_minimal_shop_seo_content', 20 );
 
 // Short sort labels: desktop prefixes "Sort By:", and the compact mobile select must not clip them.
 function safestore_minimal_short_orderby_labels( $options ) {
