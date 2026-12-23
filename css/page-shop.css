@@ -311,3 +311,17 @@
   border-top: 1px solid var(--ss-border);
   scroll-margin-top: 96px;
 }
+
+/* Product shortcode inside a normal page, e.g. /deals/ (index.php): .site-content already sets the width and padding. */
+.sft-shop.sft-shop--embedded {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 12 products per page: 4 columns keep the last row full. */
+@media (min-width: 1081px) {
+  .sft-shop--embedded .woocommerce ul.products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
