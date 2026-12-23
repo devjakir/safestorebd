@@ -14,7 +14,7 @@
                         the_title(sprintf('<h2><a href="%s">', esc_url(get_permalink())), '</a></h2>');
                     }
                     ?>
-                    <div class="entry-inner">
+                    <div class="entry-inner<?php echo function_exists('safestore_is_product_list_page') && safestore_is_product_list_page() ? ' sft-shop sft-shop--embedded' : ''; ?>">
                         <?php the_content(); ?>
                     </div>
                 </article>
