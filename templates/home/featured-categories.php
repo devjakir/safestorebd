@@ -40,7 +40,7 @@ $safestore_cat_srcset = static function ( string $filename, int $full_width ) us
  */
 $safestore_cat_sizes = array(
 	'xl' => '(max-width: 900px) 100vw, 680px',
-	'lg' => '(max-width: 900px) 50vw, 760px',
+	'lg' => '(max-width: 480px) 360px, (max-width: 900px) 480px, 820px', // 2:1 photo: row height x 2.
 	'md' => '(max-width: 900px) 50vw, 560px',
 	'sm' => '(max-width: 900px) 50vw, 400px',
 );
@@ -100,11 +100,11 @@ $categories = array(
 		'title' => 'Safety Helmets & Hard Hats',
 		'image' => $safestore_cat_img( 'industrial_safety_category-helmet.webp' ),
 		'file'  => 'industrial_safety_category-helmet.webp',
-		'w'     => 1264,
-		'h'     => 848,
+		'w'     => 1280,
+		'h'     => 640,
 		'fit'   => 'cover',
 		'url'   => $helmet_cat,
-		'alt'   => 'Industrial safety helmets and hard hats category art',
+		'alt'   => 'Safety helmets in Bangladesh: red fire helmet, yellow firefighter helmet with visor and neck cover, and yellow Karam hard hat',
 	),
 );
 ?>
