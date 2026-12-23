@@ -17,6 +17,29 @@ function safestore_page_css( $handle, $file ) {
 	);
 }
 
+/**
+ * A normal page that lists products through a WooCommerce shortcode (/deals/).
+ * is_woocommerce() is false there, so the shop sheet and the .sft-shop wrapper
+ * (index.php) have to be asked for: without them the grid is one column with
+ * the browser's list indent and the pagination is a bulleted list.
+ */
+function safestore_is_product_list_page() {
+	if ( ! function_exists( 'is_woocommerce' ) || ! is_page() || is_front_page() || is_page_template() ) {
+		return false;
+	}
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post ) {
+		return false;
+	}
+	$shortcodes = array( 'products', 'sale_products', 'recent_products', 'featured_products', 'best_selling_products', 'top_rated_products', 'product_category' );
+	foreach ( $shortcodes as $shortcode ) {
+		if ( has_shortcode( $post->post_content, $shortcode ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 
 	$wc = function_exists( 'is_woocommerce' );
@@ -34,6 +57,8 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( $wc && is_woocommerce() ) {
 		safestore_page_css( 'shop', 'page-shop.css' );
 	} elseif ( ( is_search() && 'post' !== get_query_var( 'post_type' ) ) || is_post_type_archive( 'product' ) ) {
+		safestore_page_css( 'shop', 'page-shop.css' );
+	} elseif ( safestore_is_product_list_page() ) {
 		safestore_page_css( 'shop', 'page-shop.css' );
 	}
 
