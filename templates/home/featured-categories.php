@@ -77,10 +77,10 @@ $categories = array(
 		'image' => $safestore_cat_img( 'premium_hyper_realistic_product_photography_of_industrial_safety_gloves._a_pair (1).webp' ),
 		'file'  => 'premium_hyper_realistic_product_photography_of_industrial_safety_gloves._a_pair (1).webp',
 		'w'     => 800,
-		'h'     => 800,
+		'h'     => 960,
 		'fit'   => 'cover',
 		'url'   => $gloves_cat,
-		'alt'   => 'Industrial safety gloves product shot for warehouse and factory use',
+		'alt'   => 'Industrial safety gloves in Bangladesh: dotted cotton, blue nitrile coated, cut resistant, rubber and black coated work gloves',
 	),
 	array(
 		'size'  => 'md',
