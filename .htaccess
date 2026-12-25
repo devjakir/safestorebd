@@ -1,0 +1,18 @@
+# Nothing in the theme folder is meant to be opened directly except CSS, JS,
+# images and fonts. WordPress loads the PHP files itself, so blocking them here
+# changes nothing for visitors; it stops setup notes, build tools and PHP files
+# from being read or run by address.
+<FilesMatch "(?i)(^\.|\.(php|md|mjs|json|ya?ml|scss|txt|sh|map|patch|lock|sql|log|bak)$)">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^(tools|deploy|\.github|\.claude|Claude\ outputs)(/|$) - [F,L]
+</IfModule>

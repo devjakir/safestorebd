@@ -1,5 +1,7 @@
 <?php
 
+require get_template_directory() . '/inc/security.php';
+
 // Logo and favicon set; also overrides the wp-admin Site Icon and Rank Math logo.
 require get_template_directory() . '/inc/brand.php';
 

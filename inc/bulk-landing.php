@@ -331,18 +331,6 @@ function safestore_bl_messages() {
 	);
 }
 
-function safestore_bl_client_ip() {
-	foreach ( array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $key ) {
-		if ( ! empty( $_SERVER[ $key ] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER[ $key ] ), FILTER_VALIDATE_IP ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			if ( $ip ) {
-				return $ip;
-			}
-		}
-	}
-	return '0.0.0.0';
-}
-
 function safestore_bl_post( $key, $max = 200, $multiline = false ) {
 	$raw = isset( $_POST[ $key ] ) ? wp_unslash( (string) $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
 	$val = $multiline ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
@@ -388,7 +376,7 @@ function safestore_bl_handle_submit() {
 		exit;
 	}
 
-	$rate_key = 'sbl_rl_' . md5( safestore_bl_client_ip() );
+	$rate_key = 'sbl_rl_' . md5( safestore_client_ip() );
 	$attempts = (int) get_transient( $rate_key );
 	if ( $attempts >= 8 ) {
 		$fail( array( 'form' => $messages['rate'] ), 429 );

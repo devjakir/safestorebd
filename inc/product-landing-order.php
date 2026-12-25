@@ -214,7 +214,7 @@ function safestore_pl_place_order( $page_id, $lines, $ajax, $fail ) {
 		$fail( 'cart' ); // honeypot filled: a bot
 	}
 
-	$ip_key = 'spl_ip_' . md5( class_exists( 'WC_Geolocation' ) ? WC_Geolocation::get_ip_address() : '' );
+	$ip_key = 'spl_ip_' . md5( safestore_client_ip() );
 	if ( (int) get_transient( $ip_key ) >= SAFESTORE_PL_MAX_ORDERS_PER_IP ) {
 		$fail( 'busy' );
 	}
