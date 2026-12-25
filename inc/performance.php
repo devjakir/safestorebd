@@ -64,11 +64,42 @@ function safestore_perf_maybe_dequeue_woocommerce_styles() {
 add_action( 'wp_enqueue_scripts', 'safestore_perf_maybe_dequeue_woocommerce_styles', 99 );
 
 /**
- * Serve the minified twin of a theme asset when it exists and is at least as
- * new as its source: css/foo.css -> css/foo.min.css (style.css -> style.min.css).
- * Same for js/foo.js -> js/foo.min.js. Built by `cd tools && npm install && npm run minify`. An older .min file
- * is ignored, so a CSS edit without a rebuild still ships (unminified) rather
- * than stale. SCRIPT_DEBUG always serves the source.
+ * Short content hash of a theme file, used as ?ver=.
+ *
+ * Not filemtime(): the Hostinger Git deploy rewrites every file, so after any
+ * deploy all mtimes are equal and new. An mtime version made every visitor
+ * download every sheet, script and image again after each deploy, and an mtime
+ * comparison could not tell that a .min file was older than its source.
+ */
+function safestore_file_ver( $path ) {
+	static $seen = array();
+	if ( ! isset( $seen[ $path ] ) ) {
+		$hash          = is_readable( $path ) ? md5_file( $path ) : false;
+		$seen[ $path ] = $hash ? substr( $hash, 0, 10 ) : '';
+	}
+	return $seen[ $path ];
+}
+
+/**
+ * Source hash => .min hash for every built file, written by `npm run minify`
+ * (tools/minify-*.mjs; the GitHub Action runs it on every push).
+ */
+function safestore_perf_min_manifest() {
+	static $manifest = null;
+	if ( null === $manifest ) {
+		$file     = get_template_directory() . '/assets/min-manifest.php';
+		$loaded   = is_readable( $file ) ? include $file : array();
+		$manifest = is_array( $loaded ) ? $loaded : array();
+	}
+	return $manifest;
+}
+
+/**
+ * Serve the minified twin of a theme asset: css/foo.css -> css/foo.min.css,
+ * js/foo.js -> js/foo.min.js, style.css -> style.min.css. Only when the source
+ * is exactly the one the .min was built from (content hash in the manifest), so
+ * a CSS edit without a rebuild ships unminified rather than stale.
+ * SCRIPT_DEBUG always serves the source.
  */
 function safestore_perf_min_asset_src( $src, $ext ) {
 	if ( ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) || ! is_string( $src ) || '' === $src ) {
@@ -97,17 +128,24 @@ function safestore_perf_min_asset_src( $src, $ext ) {
 		return $src;
 	}
 
-	$min_rel = substr( $rel, 0, - strlen( '.' . $ext ) ) . '.min.' . $ext;
-	$min     = $theme_dir . $min_rel;
-	$source  = $theme_dir . $rel;
-	if ( ! is_readable( $min ) || ! is_readable( $source ) || filemtime( $min ) < filemtime( $source ) ) {
+	$source_ver = safestore_file_ver( $theme_dir . $rel );
+	if ( '' === $source_ver ) {
 		return $src;
 	}
 
-	parse_str( $query, $args );
-	$args['ver'] = (string) filemtime( $min );
+	$serve    = $rel;
+	$ver      = $source_ver;
+	$min_rel  = substr( $rel, 0, - strlen( '.' . $ext ) ) . '.min.' . $ext;
+	$manifest = safestore_perf_min_manifest();
+	if ( isset( $manifest[ $rel ][1] ) && $manifest[ $rel ][0] === $source_ver && is_readable( $theme_dir . $min_rel ) ) {
+		$serve = $min_rel;
+		$ver   = $manifest[ $rel ][1];
+	}
 
-	return add_query_arg( $args, $theme_uri . $min_rel );
+	parse_str( $query, $args );
+	$args['ver'] = $ver;
+
+	return add_query_arg( $args, $theme_uri . $serve );
 }
 
 function safestore_perf_style_loader_src( $src ) {
@@ -555,6 +593,11 @@ function safestore_perf_attachment_image_attributes( $attr, $attachment, $size )
 
 	if ( empty( $attr['decoding'] ) ) {
 		$attr['decoding'] = 'async';
+	}
+
+	// An image marked high priority is the first-screen photo (landing pages): never lazy.
+	if ( empty( $attr['loading'] ) && isset( $attr['fetchpriority'] ) && 'high' === $attr['fetchpriority'] ) {
+		$attr['loading'] = 'eager';
 	}
 
 	// First product image on a PDP can stay eager; loops should lazy-load.

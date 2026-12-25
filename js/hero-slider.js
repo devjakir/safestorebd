@@ -15,6 +15,7 @@
 		if (!img) return;
 		const src = img.getAttribute('data-src');
 		if (!src) return;
+		if (!slide.classList.contains('is-active')) img.setAttribute('fetchpriority', 'low');
 		img.src = src;
 		const srcset = img.getAttribute('data-srcset');
 		const sizes = img.getAttribute('data-sizes');
@@ -208,15 +209,24 @@
 		e.stopPropagation();
 	}, true);
 
-	// Warm the next slide after first paint so autoplay does not hitch.
+	// Warm the other slides once the page itself has finished loading (autoplay
+	// starts at 6 s), so they never compete with the first slide's photo. A
+	// visitor who touches or hovers the slider earlier gets them at once.
+	let warmed = false;
 	const warm = function () {
-		prefetchNeighbors(0);
+		if (warmed) return;
+		warmed = true;
+		prefetchNeighbors(current);
 	};
-	if ('requestIdleCallback' in window) {
-		window.requestIdleCallback(warm, { timeout: 2500 });
+	const warmLater = function () { window.setTimeout(warm, 2000); };
+	if (document.readyState === 'complete') {
+		warmLater();
 	} else {
-		window.setTimeout(warm, 1200);
+		window.addEventListener('load', warmLater);
 	}
+	viewport.addEventListener('pointerdown', warm, { once: true, passive: true });
+	slider.addEventListener('mouseenter', warm, { once: true });
+	slider.addEventListener('focusin', warm, { once: true });
 
 	// Respect the user's reduced-motion preference: no autoplay, manual nav still works
 	const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Homepage hero artwork: one theme-shipped group shot per slide
- * (assets/images/hero/hero-{key}-{480,800,1200}w.webp, 5:3 transparent cutouts
+ * (assets/images/hero/hero-{key}-{480,640,800,960,1200}w.webp, 5:3 transparent cutouts
  * with a soft amber glow for the dark slide). No product price or rating is
  * shown on the hero.
  */
@@ -22,7 +22,7 @@ const SAFESTORE_HERO_IMAGE_H = 720;
 const SAFESTORE_HERO_IMAGE_SIZES = '(max-width: 480px) 88vw, (max-width: 900px) 460px, 640px';
 
 /**
- * URL of one hero file with its mtime as ?ver=, so replacing the artwork under
+ * URL of one hero file with its content hash as ?ver=, so replacing the artwork under
  * the same file name also replaces it in the Cloudflare and browser caches.
  */
 function safestore_hero_image_url( $key, $width ) {
@@ -30,16 +30,24 @@ function safestore_hero_image_url( $key, $width ) {
 	$file = get_template_directory() . $rel;
 	$url  = get_template_directory_uri() . $rel;
 
-	return file_exists( $file ) ? $url . '?ver=' . filemtime( $file ) : $url;
+	return file_exists( $file ) ? $url . '?ver=' . safestore_file_ver( $file ) : $url;
 }
 
 /**
  * Hero image for a slide key ('safety-helmets', 'safety-vests', 'safety-shoes').
  */
 function safestore_hero_slide_image( $key, $alt ) {
+	// 640w fits phones with a 2x screen, 960w phones with a 3x screen.
+	$srcset = array();
+	foreach ( array( 480, 640, 800, 960, 1200 ) as $w ) {
+		if ( file_exists( get_template_directory() . '/assets/images/hero/hero-' . sanitize_key( (string) $key ) . '-' . $w . 'w.webp' ) ) {
+			$srcset[] = safestore_hero_image_url( $key, $w ) . ' ' . $w . 'w';
+		}
+	}
+
 	return array(
 		'src'    => safestore_hero_image_url( $key, 800 ),
-		'srcset' => safestore_hero_image_url( $key, 480 ) . ' 480w, ' . safestore_hero_image_url( $key, 800 ) . ' 800w, ' . safestore_hero_image_url( $key, 1200 ) . ' 1200w',
+		'srcset' => implode( ', ', $srcset ),
 		'sizes'  => SAFESTORE_HERO_IMAGE_SIZES,
 		'alt'    => (string) $alt,
 		'width'  => SAFESTORE_HERO_IMAGE_W,

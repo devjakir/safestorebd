@@ -1,0 +1,50 @@
+# Rebuilds css/*.min.css, js/*.min.js, style.min.css and assets/min-manifest.php
+# whenever their sources change, and commits them to the same branch. Hostinger
+# deploys what is in the repo without a build step, so the .min files must be in it.
+name: Build min files
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'style.css'
+      - 'css/**'
+      - 'js/**'
+      - 'assets/min-manifest.php'
+      - 'tools/**'
+      - '.github/workflows/minify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  minify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - run: npm ci
+        working-directory: tools
+      - run: npm run minify
+        working-directory: tools
+      - name: Commit rebuilt files
+        run: |
+          git add -A -- '*.min.css' '*.min.js' assets/min-manifest.php
+          if git diff --cached --quiet; then
+            echo "All .min files are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: rebuild min files"
+          git push
