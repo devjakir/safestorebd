@@ -9,8 +9,12 @@ Build helpers for the SafeStoreBD theme. `cd tools && npm install` once.
 | `npm run minify-js` | `js/*.js` → `js/*.min.js` (terser, ES5, globals not renamed) |
 | `npm run optimize-images` | resizes / re-encodes theme images (sharp) |
 
-The theme serves a `.min.css` / `.min.js` twin only while `filemtime(min) >= filemtime(src)`
-(`safestore_perf_min_asset_src()` in `inc/performance.php`; `SCRIPT_DEBUG` forces the
-source). So **after editing any CSS or JS: run `npm run minify`, commit the `.min` files
-too, and when deploying by hand upload the `.min` files LAST** — an older `.min`
-is silently ignored (nothing breaks, the page just gets the unminified file).
+You normally do not need to run `minify` yourself. `.github/workflows/minify.yml` runs it on
+every push that touches CSS, JS or `tools/`, and commits the rebuilt `.min` files and
+`assets/min-manifest.php` to the same branch. Pull before you continue on that branch.
+
+The theme serves a `.min.css` / `.min.js` twin only while the source has the content hash
+recorded in `assets/min-manifest.php` (`safestore_perf_min_asset_src()` in
+`inc/performance.php`; `SCRIPT_DEBUG` forces the source). An edit without a rebuild is
+served unminified, never stale. `?ver=` is the content hash of the served file, so a deploy
+only makes visitors download the files that really changed.

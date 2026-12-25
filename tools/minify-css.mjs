@@ -2,13 +2,14 @@
 // Minify theme CSS: style.css -> style.min.css, css/*.css -> css/*.min.css.
 // Usage: node tools/minify-css.mjs            (all sheets)
 //        node tools/minify-css.mjs css/footer.css style.css   (just these)
-// The theme serves the .min twin only while filemtime(min) >= filemtime(src)
-// (inc/performance.php, safestore_perf_min_asset_src), so re-run this after
-// every CSS edit and upload the .min file LAST.
+// The theme serves the .min twin only while the source still has the content hash
+// recorded in assets/min-manifest.php (inc/performance.php). The GitHub Action
+// .github/workflows/minify.yml runs this on every push.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, basename, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { minify } from 'csso';
+import { updateManifest } from './min-manifest.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -29,4 +30,5 @@ for (const rel of files) {
   const a = statSync(src).size, b = statSync(dest).size; saved += a - b;
   console.log(`${rel.padEnd(32)} ${(a/1024).toFixed(1)} KB -> ${(b/1024).toFixed(1)} KB`);
 }
+updateManifest(root, files.filter(f => !f.endsWith('.min.css')));
 console.log(`saved ${(saved/1024).toFixed(1)} KB`);

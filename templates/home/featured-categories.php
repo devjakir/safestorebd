@@ -9,9 +9,9 @@ $goggle_cat = safestore_home_category_url( 'goggle' );
 $shoe_cat = safestore_home_category_url( 'shoe' );
 
 $safestore_cat_img = static function ( string $filename ) use ( $assets_url ): string {
-	// Version by file mtime so browsers/CDN fetch a replaced image immediately.
+	// Version by file content so browsers/CDN fetch a replaced image immediately.
 	$path = get_template_directory() . '/assets/images/' . $filename;
-	$ver  = file_exists( $path ) ? (string) filemtime( $path ) : '';
+	$ver  = file_exists( $path ) ? safestore_file_ver( $path ) : '';
 	$url  = $assets_url . '/' . rawurlencode( $filename );
 	return '' !== $ver ? $url . '?ver=' . $ver : $url;
 };
@@ -24,11 +24,11 @@ $safestore_cat_srcset = static function ( string $filename, int $full_width ) us
 	foreach ( array( 400, 600, 900 ) as $w ) {
 		$file = $base . '-' . $w . 'w.webp';
 		if ( $w < $full_width && file_exists( $dir . $file ) ) {
-			$parts[] = $assets_url . '/' . rawurlencode( $file ) . '?ver=' . filemtime( $dir . $file ) . ' ' . $w . 'w';
+			$parts[] = $assets_url . '/' . rawurlencode( $file ) . '?ver=' . safestore_file_ver( $dir . $file ) . ' ' . $w . 'w';
 		}
 	}
 	if ( file_exists( $dir . $filename ) ) {
-		$parts[] = $assets_url . '/' . rawurlencode( $filename ) . '?ver=' . filemtime( $dir . $filename ) . ' ' . $full_width . 'w';
+		$parts[] = $assets_url . '/' . rawurlencode( $filename ) . '?ver=' . safestore_file_ver( $dir . $filename ) . ' ' . $full_width . 'w';
 	}
 	return implode( ', ', $parts );
 };

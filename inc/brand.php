@@ -16,13 +16,13 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * URL of a theme brand file with ?ver=<mtime>, so browsers and CDNs drop the
+ * URL of a theme brand file with ?ver=<content hash>, so browsers and CDNs drop the
  * cached copy when a logo or icon is replaced under the same filename.
  */
 function safestore_brand_asset_url( $relative ) {
 	$path = get_template_directory() . '/assets/images/' . $relative;
 	$url  = get_template_directory_uri() . '/assets/images/' . $relative;
-	return file_exists( $path ) ? add_query_arg( 'ver', (string) filemtime( $path ), $url ) : $url;
+	return file_exists( $path ) ? add_query_arg( 'ver', safestore_file_ver( $path ), $url ) : $url;
 }
 
 /**
