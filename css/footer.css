@@ -264,7 +264,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .sfx-social svg {
@@ -276,7 +276,6 @@
 .sfx-social:focus-visible {
   background: var(--sfx-accent);
   color: #ffffff;
-  transform: translateY(-2px);
 }
 
 .sfx-social:focus-visible {
@@ -674,10 +673,6 @@
   .sfx-links a,
   .sfx-legal a {
     transition: none;
-  }
-
-  .sfx-social:hover {
-    transform: none;
   }
 }
 
