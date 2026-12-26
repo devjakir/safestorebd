@@ -13,8 +13,8 @@ return array(
 	'css/landing-common.css' => array( '7e59f80290', 'c61996fa9a' ),
 	'css/mfs-pay.css' => array( '62eced7cf4', '8e7afa6ae4' ),
 	'css/mobile-nav.css' => array( 'c6e510210f', '14aee46756' ),
-	'css/page-about.css' => array( '054eb1a751', 'a916d9c551' ),
-	'css/page-blog.css' => array( '15aded7fde', 'c336c22a89' ),
+	'css/page-about.css' => array( '6a0f972de0', 'ec2477e541' ),
+	'css/page-blog.css' => array( 'a561dbdb7e', '7206e8a633' ),
 	'css/page-bulk.css' => array( 'e0f919a3df', '855140cd32' ),
 	'css/page-careers.css' => array( '5b019c2339', 'd708c9f231' ),
 	'css/page-cart.css' => array( '364bd2c58e', 'a523467a14' ),
@@ -66,5 +66,5 @@ return array(
 	'js/shop-filter.js' => array( '8860a71139', '78b9b297e1' ),
 	'js/whatsapp-chat.js' => array( 'fc6dc2f176', 'c70dc7c2ff' ),
 	'js/wishlist.js' => array( '4f48c85d89', '9c337758a5' ),
-	'style.css' => array( '8d2456d158', '39418b63a5' ),
+	'style.css' => array( 'bf2fd015d4', '032297755e' ),
 );
