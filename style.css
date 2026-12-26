@@ -3025,6 +3025,17 @@ input.button:hover {
   }
 }
 
+/* Reduce Motion on (macOS / iOS setting): inc/performance.php cuts every
+   transition to 0.01ms, so a hover zoom would snap in one step. No zoom then.
+   !important because css/page-home.css has more specific zoom rules. */
+@media (prefers-reduced-motion: reduce) {
+  .sft-product-card .sft-product-card__img,
+  .sft-product-card .sft-product-card__media-link img,
+  .category-card img {
+    transform: none !important;
+  }
+}
+
 /* Shared page hero */
 .sft-careers-hero,
 .sft-contact-hero,
