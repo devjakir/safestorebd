@@ -249,9 +249,11 @@
   font-size: var(--ss-text-md);
   letter-spacing: 0.01em;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease;
+  transition: box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease;
 }
 
+/* No transform on the hovered button or link itself (here and below): it slides
+   out from under the pointer, loses :hover and drops back in a loop. */
 .home .hero-slide-cta--primary {
   background: linear-gradient(180deg, #fbbf24 0%, var(--ss-warning) 100%);
   color: #1f1300;
@@ -260,7 +262,6 @@
 
 .home .hero-slide-cta--primary:hover {
   text-decoration: none;
-  transform: translateY(-1px);
   filter: brightness(1.05);
   box-shadow: 0 12px 28px rgba(245, 158, 11, 0.45);
   color: #1f1300;
@@ -277,7 +278,6 @@
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.32);
   color: var(--ss-white);
-  transform: translateY(-1px);
 }
 
 .home .hero-slide-cta-arrow {
@@ -731,13 +731,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .home .featured-categories-view-all:hover {
   color: var(--ss-warning);
   text-decoration: none;
-  transform: translateX(2px);
 }
 
 .home .featured-categories-grid {
@@ -1073,13 +1072,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .home .sft-bestsellers__view-all:hover {
   color: var(--ss-warning);
   text-decoration: none;
-  transform: translateX(2px);
 }
 
 .home .sft-bestsellers .woocommerce,
@@ -1311,11 +1309,6 @@
 
   .home .category-card--cover:hover img,
   .home .category-card--contain:hover img {
-    transform: none;
-  }
-
-  .home .hero-slide-cta--primary:hover,
-  .home .hero-slide-cta--secondary:hover {
     transform: none;
   }
 }
