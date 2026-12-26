@@ -66,5 +66,5 @@ return array(
 	'js/shop-filter.js' => array( '8860a71139', '78b9b297e1' ),
 	'js/whatsapp-chat.js' => array( 'fc6dc2f176', 'c70dc7c2ff' ),
 	'js/wishlist.js' => array( '4f48c85d89', '9c337758a5' ),
-	'style.css' => array( 'bf2fd015d4', '032297755e' ),
+	'style.css' => array( 'aa1972c7de', 'bab2415b64' ),
 );
