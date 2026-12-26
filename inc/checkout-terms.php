@@ -1,42 +1,45 @@
 <?php
 /**
- * Checkout: say it at the checkbox when the terms box is not ticked.
+ * Checkout: no terms checkbox. A line under the payment methods says that
+ * placing the order accepts the terms, as on the landing pages
+ * (templates/landing/order-form.php).
  *
- * WooCommerce only answers "Please read and accept the terms…" at the top of
- * the page. On a phone the buyer is thrown up to a form where every field is
- * green, the checkbox is a screen or two below, and it looks as if "Place
- * order" does nothing. js/checkout-terms.js shows the message between the
- * checkbox and the button instead. The box itself stays required.
+ * Buyers missed the box, "Place order" was refused and it looked as if the
+ * button did nothing (claude/checkout-submit-issue-2026-12-26.md). To get the
+ * box back, remove the require of this file in functions.php; the terms page
+ * is still set in WooCommerce → Settings → Advanced.
+ *
+ * Only on checkout: the landing pages use the same WooCommerce check to decide
+ * whether to print their own line.
  *
  * @package safestore-minimal
  */
 
 defined( 'ABSPATH' ) || exit;
 
+// An empty label switches the box off, both on the form and in the server check.
+add_filter(
+	'woocommerce_get_terms_and_conditions_checkbox_text',
+	static function ( $text ) {
+		return function_exists( 'is_checkout' ) && is_checkout() ? '' : $text;
+	}
+);
+
 add_action(
-	'wp_enqueue_scripts',
+	'woocommerce_checkout_terms_and_conditions',
 	static function () {
-		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) {
+		$page_id = function_exists( 'wc_terms_and_conditions_page_id' ) ? wc_terms_and_conditions_page_id() : 0;
+		if ( ! $page_id ) {
 			return;
 		}
-		$path = get_template_directory() . '/js/checkout-terms.js';
-		if ( ! file_exists( $path ) || ! wc_terms_and_conditions_checkbox_enabled() ) {
-			return;
-		}
-		wp_enqueue_script(
-			'safestore-checkout-terms',
-			get_template_directory_uri() . '/js/checkout-terms.js',
-			array( 'jquery' ),
-			(string) filemtime( $path ),
-			function_exists( 'safestore_perf_script_args' ) ? safestore_perf_script_args( true ) : true
-		);
-		wp_localize_script(
-			'safestore-checkout-terms',
-			'sftTerms',
-			array(
-				'message' => __( 'অর্ডার সম্পন্ন করতে উপরের শর্তাবলির ঘরে টিক দিন। (Please tick the box above to place your order.)', 'safestore-minimal' ),
+		printf(
+			'<p class="sft-terms-note">%s</p>',
+			sprintf(
+				/* translators: %s: link to the terms page */
+				esc_html__( 'By placing the order you agree to our %s.', 'safestore-minimal' ),
+				'<a href="' . esc_url( get_permalink( $page_id ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Terms', 'safestore-minimal' ) . '</a>'
 			)
 		);
 	},
-	20
+	10
 );
