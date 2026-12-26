@@ -70,6 +70,9 @@ require get_template_directory() . '/inc/blog.php';
 // Checkout: District -> Thana / Upazila dropdown (billing_city), empty notes card hidden.
 require get_template_directory() . '/inc/checkout-thana.php';
 
+// Checkout: terms box not ticked -> message at the box, not only at the top of the page.
+require get_template_directory() . '/inc/checkout-terms.php';
+
 // Order received (thank-you) page helpers + BD price format (৳5,130).
 require get_template_directory() . '/inc/order-received.php';
 
