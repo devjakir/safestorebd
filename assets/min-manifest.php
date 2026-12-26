@@ -45,6 +45,7 @@ return array(
 	'js/bulk-tiers.js' => array( '695ef7cbce', '692f5fb675' ),
 	'js/cart-page.js' => array( 'd071c0d7f6', '5cd16a13ec' ),
 	'js/category-landing.js' => array( 'e5fed3bd9f', 'd79ca7c228' ),
+	'js/checkout-terms.js' => array( '49c59dfb4c', '87c2243ef4' ),
 	'js/checkout-thana.js' => array( 'b8cca9b598', 'c86301a528' ),
 	'js/color-swatches.js' => array( '682ec3ab8c', '272be943c0' ),
 	'js/contact-email-chooser.js' => array( 'fb1d26f9f5', '4ecedf6934' ),
