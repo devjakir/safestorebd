@@ -568,18 +568,9 @@ h3#order_review_heading {
   }
 }
 
-/* Terms box not ticked: message between the box and "Place order" (js/checkout-terms.js). */
-.woocommerce-checkout #payment .form-row.sft-terms-missing {
-  padding: 10px 12px;
-  border: 1px solid var(--ss-c-d6001c);
-  border-radius: var(--ss-radius);
-  background: #fef2f2;
-}
-
-.woocommerce-checkout #payment .sft-terms-hint {
-  margin: 8px 0 14px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: #b91c1c;
+/* "By placing the order you agree to our Terms." (inc/checkout-terms.php) */
+.woocommerce-checkout #payment .sft-terms-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ss-text-muted, #4b5563);
 }
