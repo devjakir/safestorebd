@@ -39,7 +39,7 @@ if ( $spl_product ) {
 	$spl_rating       = (float) $spl_product->get_average_rating();
 	$spl_review_count = (int) $spl_product->get_review_count();
 	$spl_more         = safestore_pl_more_products( $spl['more'], $spl_product );
-	$spl_delivery     = safestore_pl_delivery();
+	$spl_delivery     = safestore_pl_delivery( $spl_product );
 	$spl_faq          = safestore_pl_faq( $spl_product, $spl_has_options );
 	$spl_brand        = '';
 	foreach ( array( 'product_brand', 'pa_brand', 'pwb-brand' ) as $spl_tax ) {
