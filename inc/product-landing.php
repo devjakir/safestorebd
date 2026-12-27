@@ -358,24 +358,40 @@ function safestore_pl_more_products( $refs, $main ) {
 	return $cards;
 }
 
-/** Delivery facts: live courier lane prices when the shipping method is on, else site copy. */
-function safestore_pl_delivery() {
+/**
+ * Delivery facts: live courier lane prices when the shipping method is on, else site copy.
+ *
+ * @param WC_Product|null $product Page's product: prices are then what checkout charges
+ *                                 for one of it, not the lightest parcel's price.
+ */
+function safestore_pl_delivery( $product = null ) {
 	$inside  = '৳৮০';
 	$outside = '৳১৩৫';
+	$suburb  = '';
 	if ( function_exists( 'safestorebd_courier_public_rates' ) ) {
 		$rates = safestorebd_courier_public_rates();
 		if ( is_array( $rates ) && isset( $rates['inside']['first'], $rates['outside']['first'] ) ) {
-			$inside  = safestore_pl_taka( $rates['inside']['first'] );
-			$outside = safestore_pl_taka( $rates['outside']['first'] );
+			$own     = $product instanceof WC_Product ? safestorebd_courier_product_rates( $product ) : null;
+			$inside  = safestore_pl_taka( $own ? $own['inside'] : $rates['inside']['first'] );
+			$outside = safestore_pl_taka( $own ? $own['outside'] : $rates['outside']['first'] );
+			$suburb  = $own ? safestore_pl_taka( $own['suburb'] ) : '';
 		}
 	}
 	$address = safestore_pl_address();
 
+	if ( '' !== $suburb ) {
+		$inside_text  = '১টি নিলে চার্জ ' . $inside . '। সাভার, কেরানীগঞ্জ, গাজীপুর ও নারায়ণগঞ্জ এলাকায় ' . $suburb . '।';
+		$outside_text = '১টি নিলে চার্জ ' . $outside . '। একাধিক নিলে ওজন অনুযায়ী চার্জ অর্ডার ফর্মে দেখা যাবে।';
+	} else {
+		$inside_text  = 'চার্জ ' . $inside . ' থেকে শুরু।';
+		$outside_text = 'চার্জ ' . $outside . ' থেকে শুরু।';
+	}
+
 	return apply_filters(
 		'safestore_pl_delivery',
 		array(
-			array( 'icon' => 'truck', 'title' => 'ঢাকার ভেতরে', 'text' => 'দুপুর ২টার আগে অর্ডার নিশ্চিত হলে সাধারণত ২৪ ঘণ্টার মধ্যে ডেলিভারি। চার্জ ' . $inside . ' থেকে শুরু।' ),
-			array( 'icon' => 'pin', 'title' => 'ঢাকার বাইরে — ৬৪ জেলায়', 'text' => 'কুরিয়ারের মাধ্যমে ডিসপ্যাচের ২–৩ কার্যদিবসের মধ্যে ডেলিভারি। চার্জ ' . $outside . ' থেকে শুরু।' ),
+			array( 'icon' => 'truck', 'title' => 'ঢাকার ভেতরে', 'text' => 'দুপুর ২টার আগে অর্ডার নিশ্চিত হলে সাধারণত ২৪ ঘণ্টার মধ্যে ডেলিভারি। ' . $inside_text ),
+			array( 'icon' => 'pin', 'title' => 'ঢাকার বাইরে — ৬৪ জেলায়', 'text' => 'কুরিয়ারের মাধ্যমে ডিসপ্যাচের ২–৩ কার্যদিবসের মধ্যে ডেলিভারি। ' . $outside_text ),
 			array( 'icon' => 'card', 'title' => 'ক্যাশ অন ডেলিভারি', 'text' => 'পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন। বিকাশ ও নগদেও পরিশোধ করা যায়।' ),
 			array( 'icon' => 'return', 'title' => '৭ দিনে রিটার্ন ও এক্সচেঞ্জ', 'text' => 'ডেলিভারির ৭ দিনের মধ্যে অব্যবহৃত পণ্য অরিজিনাল প্যাকেটসহ ফেরত বা পরিবর্তন করা যায়। আগে আমাদের জানাতে হবে।' ),
 			array( 'icon' => 'box', 'title' => 'অফিস থেকে সংগ্রহ (ফ্রি)', 'text' => 'সরাসরি এসে পণ্য দেখে নিতে পারেন: ' . $address . ' (শনি–বৃহস্পতি, সকাল ৯টা – সন্ধ্যা ৭টা)।' ),

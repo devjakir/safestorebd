@@ -568,6 +568,35 @@ h3#order_review_heading {
   }
 }
 
+/* Error text above the select, so the opened thana list does not cover it. */
+.woocommerce-checkout form .form-row.sft-thana-field.woocommerce-invalid {
+  display: flex;
+  flex-direction: column;
+}
+
+.sft-thana-field.woocommerce-invalid > label {
+  order: -2;
+}
+
+.woocommerce-checkout form .sft-thana-field.woocommerce-invalid > .checkout-inline-error-message {
+  order: -1;
+  margin: 0 0 6px;
+}
+
+/* "Now pick your thana" (js/checkout-thana.js); gives way to the error text. */
+.sft-thana-field .sft-thana-hint {
+  display: block;
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ss-text-muted, #4b5563);
+}
+
+.sft-thana-field .checkout-inline-error-message ~ .sft-thana-hint,
+.sft-thana-field.woocommerce-invalid .sft-thana-hint {
+  display: none;
+}
+
 /* "By placing the order you agree to our Terms." (inc/checkout-terms.php) */
 .woocommerce-checkout #payment .sft-terms-note {
   margin: 0;

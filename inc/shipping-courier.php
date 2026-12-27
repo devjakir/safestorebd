@@ -364,6 +364,40 @@ function safestorebd_courier_public_rates() {
 }
 
 /**
+ * What checkout charges to deliver ONE of this product, per lane; null while the
+ * method is not live. Variations of different weight: the lightest one counts,
+ * and `kg` is then the lightest weight.
+ *
+ * @param WC_Product $product Product, variable product or variation.
+ * @return array{inside: float, suburb: float, outside: float, kg: float}|null
+ */
+function safestorebd_courier_product_rates( $product ) {
+	if ( ! $product instanceof WC_Product || $product->is_virtual() || ! safestorebd_courier_is_live() ) {
+		return null;
+	}
+	safestorebd_courier_load_class();
+	if ( ! class_exists( 'SafeStoreBD_Shipping_Courier' ) ) {
+		return null;
+	}
+	$kgs = array();
+	if ( $product->is_type( 'variable' ) ) {
+		foreach ( $product->get_visible_children() as $child_id ) {
+			$child = wc_get_product( $child_id );
+			if ( $child ) {
+				$kgs[] = safestorebd_courier_unit_kg( $child );
+			}
+		}
+	}
+	$kg    = $kgs ? min( $kgs ) : safestorebd_courier_unit_kg( $product );
+	$table = ( new SafeStoreBD_Shipping_Courier() )->get_table();
+	$rates = array( 'kg' => $kg );
+	foreach ( array( 'inside', 'suburb', 'outside' ) as $lane ) {
+		$rates[ $lane ] = safestorebd_courier_charge( $kg, $lane, $table );
+	}
+	return $rates;
+}
+
+/**
  * "৳70" — whole taka without decimals, as in the rest of the site copy.
  *
  * @param float $amount Amount in taka.
@@ -420,27 +454,27 @@ add_filter(
 
 /**
  * Product page delivery options (inc/pdp-fulfillment.php): the "Dhaka" and
- * "Nationwide" chips and their detail lines.
+ * "Nationwide" chips and their detail lines, with the price checkout charges
+ * for one of the product on the page. "From": more units weigh more.
  */
 add_filter(
 	'safestore_minimal_pdp_fulfillment_items',
 	static function ( $items ) {
-		$rates = safestorebd_courier_public_rates();
+		global $product;
+		$rates = safestorebd_courier_product_rates( $product );
 		if ( ! $rates || ! is_array( $items ) ) {
 			return $items;
 		}
 		foreach ( $items as $i => $item ) {
 			$id = isset( $item['id'] ) ? $item['id'] : '';
 			if ( 'dhaka' === $id ) {
-				$rate                  = $rates['inside'];
-				$items[ $i ]['hint']   = sprintf( __( 'From %s', 'safestore-minimal' ), safestorebd_courier_money( $rate['first'] ) );
-				/* translators: 1: lowest price, 2: price of a 1 kg parcel */
-				$items[ $i ]['detail'] = sprintf( __( 'Typical handover within ~24 hours. Charged by parcel weight: from %1$s, %2$s for 1 kg.', 'safestore-minimal' ), safestorebd_courier_money( $rate['first'] ), safestorebd_courier_money( $rate['kg1'] ) );
+				$items[ $i ]['hint']   = sprintf( __( 'From %s', 'safestore-minimal' ), safestorebd_courier_money( $rates['inside'] ) );
+				/* translators: 1: Inside Dhaka price for one unit, 2: suburb price for one unit */
+				$items[ $i ]['detail'] = sprintf( __( 'Typical handover within ~24 hours. %1$s for one; Savar, Keraniganj, Gazipur and Narayanganj %2$s. More units are charged by parcel weight.', 'safestore-minimal' ), safestorebd_courier_money( $rates['inside'] ), safestorebd_courier_money( $rates['suburb'] ) );
 			} elseif ( 'nationwide' === $id ) {
-				$rate                  = $rates['outside'];
-				$items[ $i ]['hint']   = sprintf( __( 'From %s', 'safestore-minimal' ), safestorebd_courier_money( $rate['first'] ) );
-				/* translators: 1: lowest price, 2: price of a 1 kg parcel */
-				$items[ $i ]['detail'] = sprintf( __( '2–3 days typical. Charged by parcel weight: from %1$s, %2$s for 1 kg.', 'safestore-minimal' ), safestorebd_courier_money( $rate['first'] ), safestorebd_courier_money( $rate['kg1'] ) );
+				$items[ $i ]['hint']   = sprintf( __( 'From %s', 'safestore-minimal' ), safestorebd_courier_money( $rates['outside'] ) );
+				/* translators: %s: Outside Dhaka price for one unit */
+				$items[ $i ]['detail'] = sprintf( __( '2–3 days typical. %s for one; more units are charged by parcel weight.', 'safestore-minimal' ), safestorebd_courier_money( $rates['outside'] ) );
 			}
 		}
 		return $items;
