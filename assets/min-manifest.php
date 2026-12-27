@@ -18,7 +18,7 @@ return array(
 	'css/page-bulk.css' => array( 'e0f919a3df', '855140cd32' ),
 	'css/page-careers.css' => array( '5b019c2339', 'd708c9f231' ),
 	'css/page-cart.css' => array( '364bd2c58e', 'a523467a14' ),
-	'css/page-checkout.css' => array( '80aeffa2cb', 'd266d7f284' ),
+	'css/page-checkout.css' => array( 'cac1a1e37e', 'fe79c0ca88' ),
 	'css/page-contact.css' => array( '3084add26a', 'e3d9030362' ),
 	'css/page-faq.css' => array( 'edceb77edd', '0d4a3485a7' ),
 	'css/page-home.css' => array( '74c3657ee8', '9ca5d00de8' ),
