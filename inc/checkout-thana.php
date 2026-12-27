@@ -48,6 +48,8 @@ function safestorebd_thana_i18n() {
 		'choose'        => __( 'Select thana / upazila', 'safestore-minimal' ),
 		'districtFirst' => __( 'Select your district first', 'safestore-minimal' ),
 		'invalid'       => __( 'Please choose a thana / upazila from the list for your district.', 'safestore-minimal' ),
+		'next'          => 'এবার আপনার থানা / উপজেলা বেছে নিন।',
+		'required'      => 'থানা / উপজেলা বাছা হয়নি। তালিকা থেকে বেছে নিয়ে আবার "Place order" চাপুন।',
 	);
 }
 
@@ -108,6 +110,20 @@ add_filter(
 		$locale['BD']['state']['label'] = __( 'District', 'safestore-minimal' );
 		return $locale;
 	}
+);
+
+/**
+ * An empty thana is the most common reason an order is refused, and buyers did
+ * not act on "Billing Thana / Upazila is a required field." Say it in Bangla;
+ * js/checkout-thana.js also moves to the field and opens the list.
+ */
+add_filter(
+	'woocommerce_checkout_required_field_notice',
+	static function ( $notice, $label = '', $key = '' ) {
+		return 'billing_city' === $key ? esc_html( safestorebd_thana_i18n()['required'] ) : $notice;
+	},
+	10,
+	3
 );
 
 /**
