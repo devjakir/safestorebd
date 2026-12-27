@@ -61,6 +61,38 @@
 		$city.closest( '.form-row' ).removeClass( 'woocommerce-validated woocommerce-invalid woocommerce-invalid-required-field' );
 
 		enhance( $city );
+		hint();
+	}
+
+	/* "Now pick your thana" under the field while a district is set and the thana is not. */
+	function hint() {
+		var $row = $( '#billing_city' ).closest( '.form-row' );
+		var needed = !! $( '#billing_state' ).val() && ! $( '#billing_city' ).val();
+		var $hint = $row.find( '.sft-thana-hint' );
+		if ( needed && ! $hint.length && i18n.next ) {
+			$( '<span class="sft-thana-hint" aria-live="polite"></span>' ).text( i18n.next ).appendTo( $row );
+		} else if ( ! needed ) {
+			$hint.remove();
+		}
+	}
+
+	/* "Place order" was refused: WooCommerce scrolls to the notice at the top, which on a
+	   phone sits half under the header with the empty field far below. Go to the first field
+	   that needs fixing instead, and open the thana list if that is the one. */
+	function goToFirstInvalid() {
+		var $row = $( 'form.checkout .form-row.woocommerce-invalid:visible' ).first();
+		if ( ! $row.length ) {
+			return; // Payment or server error: the notice is the right place.
+		}
+		$( 'html, body' ).stop( true );
+		var top = $row.offset().top - Math.max( 120, ( window.innerHeight - $row.outerHeight() ) / 3 );
+		window.scrollTo( 0, Math.max( 0, top ) );
+		var $city = $row.find( '#billing_city' );
+		if ( $city.length && hasSelectWoo( $city ) && ! $city.prop( 'disabled' ) ) {
+			$city.selectWoo( 'open' );
+		} else {
+			$row.find( 'input:visible, select:visible, textarea:visible' ).first().trigger( 'focus' );
+		}
 	}
 
 	// The "Additional information" card (order notes removed) still prints a
@@ -89,6 +121,13 @@
 			}
 			lastDistrict = district;
 			render( false );
+		} );
+
+		$( document.body ).on( 'change', '#billing_city', hint );
+
+		// After WooCommerce has marked the fields and started its own scroll.
+		$( document.body ).on( 'checkout_error', function () {
+			setTimeout( goToFirstInvalid, 50 );
 		} );
 
 		// WooCommerce swaps the District element when the country refreshes.
